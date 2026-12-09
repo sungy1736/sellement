@@ -1,0 +1,28 @@
+# ===== 비밀 정보 (절대 커밋 금지) =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== OS / IDE =====
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# ===== Backend (api/) =====
+api/.gradle/
+api/build/
+api/out/
+api/bin/
+api/logs/
+*.log
+
+# ===== Frontend (web/) =====
+web/node_modules/
+web/dist/
+web/coverage/
+web/.vite/
