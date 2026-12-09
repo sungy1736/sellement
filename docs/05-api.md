@@ -65,7 +65,7 @@ GET /api/admin/orders?page=0&size=20&sort=orderedAt,desc
 
 ### 1.4 에러 응답
 
-Spring Boot 3의 표준 에러 형식인 **ProblemDetail (RFC 9457)**을 쓰고, 업무 에러 코드를 `code`에 담는다.
+Spring Boot(3.x부터)의 표준 에러 형식인 **ProblemDetail (RFC 9457)**을 쓰고, 업무 에러 코드를 `code`에 담는다.
 
 ```json
 {

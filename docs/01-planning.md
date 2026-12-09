@@ -170,7 +170,7 @@ sequenceDiagram
 | 구분 | 기술 요소 |
 |---|---|
 | Frontend | React, TypeScript, Vite, Ant Design, TanStack Query, React Router, ECharts |
-| Backend | Spring Boot 3.x, Spring Data JPA, Spring Security(세션), Bean Validation, Flyway, springdoc-openapi |
+| Backend | Spring Boot 4.2, Spring Data JPA, Spring Security(세션), Bean Validation, Flyway, springdoc-openapi |
 | Language | Java 21 |
 | Database | PostgreSQL |
 | Server / Infra | Docker, Docker Compose, Nginx, AWS EC2 |
@@ -315,3 +315,4 @@ sequenceDiagram
 | 8 | 상품 범위 | **확정:** 셀러·상품명·가격·재고만 (옵션 없음) |
 | 9 | 구매확정 후 취소 | **확정:** 불가(A안). 정산 후 차감은 확장에서 검토 ([07-screens.md](07-screens.md) 7절) |
 | 10 | 구매자 로그인 | **확정:** 구매자 회원가입·로그인(세션). 장바구니·주문·결제·내 주문 내역은 계정별로 관리. 상품 목록은 비로그인 열람 가능 |
+| 11 | Spring Boot 버전 | **확정 (변경, 2026-12-09):** 3.x → **4.2**. 3.x는 무료 지원이 끝났고 Spring Initializr에서 더 이상 만들 수 없다. 강의(3.x)와 다른 점은 학습 노트에 기록한다 |

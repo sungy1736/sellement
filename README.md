@@ -15,7 +15,7 @@
 
 | 구분 | 기술 |
 |---|---|
-| Backend | Java 21, Spring Boot 3.x, Spring Data JPA, Spring Security, Flyway |
+| Backend | Java 21, Spring Boot 4.2, Spring Data JPA, Spring Security, Flyway |
 | Frontend | React, TypeScript, Vite, Ant Design, TanStack Query |
 | Database | PostgreSQL |
 | Infra | Docker Compose, Nginx, AWS EC2, GitHub Actions |
