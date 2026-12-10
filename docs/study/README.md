@@ -27,6 +27,7 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | [testing.md](tech/testing.md) | 단위·슬라이스·통합 테스트와 수동 테스트 | #7 |
 | [servlet-filter-mdc.md](tech/servlet-filter-mdc.md) | 서블릿 필터, 템플릿 메서드, 필터 순서, MDC와 ThreadLocal | #8 `TraceIdFilter` |
 | [java-package-module.md](tech/java-package-module.md) | 접근 제어의 한계, Modulith가 모듈을 읽는 법, OPEN·`@NamedInterface`, package-info | #9 `ModularityTest` |
+| [git-pr-flow.md](tech/git-pr-flow.md) | 브랜치 → 커밋 → push → PR → squash merge, 명령 하나씩, IntelliJ로 할 때 | #9 PR |
 
 ## 코드 한 줄씩 읽기: 순서
 
