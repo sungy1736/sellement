@@ -394,6 +394,51 @@ $env:JAVA_HOME = "D:\env\jdk\jdk-21"   # 이 터미널 창에서만 유효, 창�
 
 IntelliJ에서는 설정 화면에서 지정하므로 필요 없다.
 
+### 9.6 다른 PC에서 DB 만들기: `create-db.sql` (#4)
+
+**한 줄 요약:** 설치한 PostgreSQL에 `sellement` 계정과 DB를 만드는 스크립트다. 비밀번호는 실행할 때 입력받고, 다시 실행해도 이미 있는 것은 건너뛴다. (Docker 도입 전 임시 방안)
+
+[`deploy/local/create-db.sql`](../../deploy/local/create-db.sql)
+
+```sql
+\encoding UTF8            -- 이 파일을 UTF8로 읽어라. 한글 Windows 터미널은 기본 인코딩이 달라 한글 주석에서 오류가 날 수 있다
+\set ON_ERROR_STOP on     -- 오류가 나면 바로 멈춰라 (기본은 오류가 나도 다음 줄을 계속 실행한다)
+
+\prompt 'Password for new role sellement: ' db_password
+                          -- 화면에서 입력받아 psql 변수 db_password에 담는다 → 파일에 비밀번호가 남지 않는다
+
+SELECT format('CREATE ROLE sellement LOGIN PASSWORD %L', :'db_password')
+                          -- 실행할 SQL을 "글자"로 만든다. :'db_password' = 변수 값을 따옴표로 감싸 넣기
+                          -- %L = 값 안의 따옴표를 안전하게 바꿔 넣기 (ab'c → 'ab''c')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sellement')
+                          -- 계정이 없을 때만 1행, 있으면 0행
+\gexec                    -- 바로 위 결과(글자)를 SQL로 실행한다. 0행이면 아무것도 안 한다
+
+SELECT 'CREATE DATABASE sellement OWNER sellement ENCODING ''UTF8'' TEMPLATE template0'
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'sellement')
+\gexec                    -- DB도 같은 방식. 주인은 sellement 계정, 한글 저장을 위해 UTF8
+```
+
+| 이미 본 것 | 연결 |
+|---|---|
+| 9.2의 `.env` `DB_PASSWORD` | 여기서 입력한 비밀번호를 `.env`에 똑같이 적는다. 비밀번호가 저장소에 남지 않는 것도 같은 원칙이다 |
+| 9.2의 `DB_URL=.../sellement`, `DB_USERNAME=sellement` | 이 스크립트가 만드는 DB 이름과 계정 이름이다 |
+| `ddl-auto: none` (9.2 설정 정리) | 스크립트는 DB만 만든다. 테이블은 서버를 실행하면 Flyway가 만든다 (#6) |
+
+**다른 PC에서 처음 세팅하는 순서**는 [08 문서 9절](../08-dev-process.md)에 있다: PostgreSQL 설치 → 이 스크립트 → `.env` 작성 → 서버 실행.
+
+**기억할 것**
+1. **psql 변수 + `\prompt` = 비밀 값을 파일 밖에 두기.** `:'변수'`는 따옴표를 붙여 넣고, SQL 글자를 만들 때는 `format(... %L ...)`로 안전하게 넣는다.
+2. **`\gexec` = "없을 때만 만들기".** PostgreSQL에는 `CREATE DATABASE IF NOT EXISTS`가 없어서, 조건에 맞을 때만 SQL 글자를 만들고 그것을 실행한다. 그래서 몇 번을 실행해도 안전하다.
+
+**눈으로 확인:**
+- IntelliJ Terminal(PowerShell), 저장소 최상위 폴더에서:
+  ```powershell
+  & "<PostgreSQL 설치 폴더>\bin\psql.exe" -U postgres -f deploy/local/create-db.sql
+  ```
+  postgres 비밀번호 → sellement 비밀번호 순서로 입력한다. 마지막에 `sellement | sellement | UTF8`이 나오면 정상이다.
+- 이미 계정과 DB가 있는 PC에서 실행하면 `CREATE ROLE`, `CREATE DATABASE` 메시지 없이 결과 표만 나온다 (건너뜀).
+
 ---
 
 ## 10. 퀴즈
