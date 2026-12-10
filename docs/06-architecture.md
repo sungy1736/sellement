@@ -388,8 +388,9 @@ src
 
 | 항목 | 내용 |
 |---|---|
-| 요청 추적 | `TraceIdFilter`가 요청마다 ID를 만들어 MDC에 넣고, 로그와 에러 응답(`traceId`)에 남긴다 (NFR-12) |
-| 로그 형식 | local은 읽기 쉬운 텍스트, prod는 JSON 한 줄 |
+| 요청 추적 | `common/web/TraceIdFilter`가 요청마다 ID(UUID 앞 12자리)를 만들어 MDC 키 `traceId`에 넣고, 응답 헤더 `X-Trace-Id`, 로그, 에러 응답(`traceId`)에 남긴다 (NFR-12). 요청이 끝나면 MDC에서 지운다 |
+| 필터 순서 | `TraceIdFilter`는 Spring Security 필터(-100)보다 먼저 돈다 (`Ordered.HIGHEST_PRECEDENCE + 1`). 로그인 검사에서 막힌 401에도 ID가 남는다 |
+| 로그 형식 | Boot 기본 텍스트 형식에 `logging.pattern.correlation: "[%X{traceId:-}] "`로 추적 ID를 붙인다. 요청 밖 로그(서버 시작, 배치)는 `[]`. 배포용 JSON 한 줄 형식은 배포용 프로필을 만들 때 넣는다 (Boot 구조화 로그) |
 | 개인정보 | 연락처·비밀번호·토스 키는 로그에 남기지 않는다 (NFR-07) |
 | 상태 확인 | Actuator `/actuator/health`만 공개 |
 
