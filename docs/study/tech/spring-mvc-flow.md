@@ -3,7 +3,8 @@
 | 항목 | 내용 |
 |---|---|
 | 처음 쓴 곳 | #7 `ErrorPreviewController`, `GlobalExceptionHandler` |
-| 앞으로 쓸 곳 | 모든 API, 보안 필터(M3), 요청 추적 필터(#8) |
+| 앞으로 쓸 곳 | 모든 API, 보안 필터(M3) |
+| 함께 볼 문서 | 필터를 직접 만든 이야기: [서블릿 필터와 MDC](servlet-filter-mdc.md) (#8) |
 
 ## 한 줄 요약
 
@@ -21,8 +22,8 @@ Tomcat (웹 서버, 8081 포트)
    │
    ▼
 필터 체인 (Filter)                      ← 컨트롤러보다 먼저. 서블릿 영역
-   ├ Spring Security 필터들            ← 로그인 안 했으면 여기서 401/로그인 화면으로 끝난다
-   └ (#8) TraceIdFilter               ← 요청마다 추적 ID
+   ├ TraceIdFilter                    ← 요청마다 추적 ID (Security보다 먼저, #8)
+   └ Spring Security 필터들            ← 로그인 안 했으면 여기서 401/로그인 화면으로 끝난다
    │
    ▼
 DispatcherServlet  ──────────────────── 스프링 MVC의 입구. 모든 요청이 여기 하나로 들어온다

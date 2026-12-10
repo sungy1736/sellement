@@ -44,7 +44,7 @@ GlobalExceptionHandler   ErrorCode → 상태 409, code "OUT_OF_STOCK", detail "
 | 예상하지 못한 오류 | 500 | 위 모양 + `"code":"INTERNAL_ERROR"`, detail은 정해진 문구 (원인은 로그에만) |
 | 목록 (성공) | 200 | `{"content":[…],"page":0,"size":20,"totalElements":135,"totalPages":7}` |
 
-- `traceId`는 #8 요청 추적 ID 필터가 생기면 에러 응답에 자동으로 붙는다.
+- `traceId`는 `TraceIdFilter`가 MDC에 넣은 값이다. 모든 에러 응답에 붙는다 ([05 문서](05-trace-logging.md)).
 - `type`은 넣지 않는다. 없으면 RFC 9457에서 `about:blank`로 본다.
 
 ---
@@ -111,7 +111,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {   /
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), detail);
         problem.setInstance(URI.create(path));                // 요청 경로 (스프링이 채우지 않는다)
         problem.setProperty("code", errorCode.name());
-        String traceId = MDC.get(TRACE_ID_KEY);               // #8 이후 값이 생긴다
+        String traceId = MDC.get(TraceIdFilter.TRACE_ID_KEY); // 필터가 요청 시작 때 넣은 값 (05 문서)
         if (traceId != null) problem.setProperty("traceId", traceId);
         return problem;
     }
@@ -186,7 +186,7 @@ public record PageResponse<T>(List<T> content, int page, int size, long totalEle
 
 1. **업무 코드는 던지기만, 응답 모양은 처리기 한 곳이 정한다.** 새 규칙은 `ErrorCode`에 한 줄 추가.
 2. **처리기는 예외 타입이 가장 가까운 것이 받는다.** `Exception` 처리기는 최후의 안전망.
-3. **예상하지 못한 오류의 원인은 로그에만, 응답에는 정해진 문구만.** 둘을 잇는 것이 `traceId`(#8).
+3. **예상하지 못한 오류의 원인은 로그에만, 응답에는 정해진 문구만.** 둘을 잇는 것이 `traceId` ([05 문서](05-trace-logging.md)).
 
 ---
 
