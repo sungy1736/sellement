@@ -1,5 +1,6 @@
 package com.sellement.common.error;
 
+import com.sellement.common.web.TraceIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.List;
@@ -35,12 +36,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** 글자 → 숫자처럼 값 변환부터 실패했을 때 보여 줄 문구 (내부 타입 이름이 나가지 않게) */
     private static final String TYPE_MISMATCH_MESSAGE = "올바른 형식이 아닙니다.";
-
-    /**
-     * 요청 추적 ID를 꺼낼 MDC 키. #8 요청 추적 ID 필터가 같은 키로 값을 넣는다.
-     * 값이 없으면(필터 전) 응답에 traceId를 넣지 않는다.
-     */
-    static final String TRACE_ID_KEY = "traceId";
 
     /** 업무 규칙 위반: ErrorCode의 HTTP 상태와 메시지로 응답한다 */
     @ExceptionHandler(BusinessException.class)
@@ -81,7 +76,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setInstance(URI.create(path));
         problem.setProperty("code", errorCode.name());
 
-        String traceId = MDC.get(TRACE_ID_KEY);
+        // TraceIdFilter가 요청 시작 때 넣은 값. 필터를 거치지 않은 경우(단위 테스트 등)에는 없다
+        String traceId = MDC.get(TraceIdFilter.TRACE_ID_KEY);
         if (traceId != null) {
             problem.setProperty("traceId", traceId);
         }
