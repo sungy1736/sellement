@@ -2,6 +2,12 @@
 # local 프로필: 내 PC 개발용
 # 시간 관련 규칙을 짧게 줄여 바로 결과를 확인할 수 있게 한다 (03 6절).
 # ============================================================
+
+# 테이블 마이그레이션(db/migration)에 더해 local 시드 데이터(db/seed-local)도 실행한다
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed-local
+
 sellement:
   order:
     payment-expiry: 3m
