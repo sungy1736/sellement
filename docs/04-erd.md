@@ -1,8 +1,10 @@
 # 04. ERD (데이터 설계)
 
-> 상태: 초안 (2026-12-09)
-> 기준: [02-requirements.md](02-requirements.md), [03-business-rules.md](03-business-rules.md)
-> DB: PostgreSQL · 스키마 변경은 Flyway로만 한다 (NFR-10)
+| 항목 | 내용 |
+|---|---|
+| 상태 | 초안 (2026-12-09) |
+| 기준 | [02-requirements.md](02-requirements.md), [03-business-rules.md](03-business-rules.md) |
+| DB | PostgreSQL. 스키마 변경은 Flyway로만 한다 (NFR-10) |
 
 ---
 

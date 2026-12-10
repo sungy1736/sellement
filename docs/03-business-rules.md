@@ -1,8 +1,10 @@
 # 03. 업무 규칙
 
-> 상태: 초안 (2026-12-09)
-> 기준: [01-planning.md](01-planning.md) 결정 사항, [02-requirements.md](02-requirements.md)
-> 이 문서의 계산 예시는 그대로 단위 테스트 케이스로 옮긴다 (NFR-02).
+| 항목 | 내용 |
+|---|---|
+| 상태 | 초안 (2026-12-09) |
+| 기준 | [01-planning.md](01-planning.md) 결정 사항, [02-requirements.md](02-requirements.md) |
+| 테스트 | 이 문서의 계산 예시는 그대로 단위 테스트 케이스로 옮긴다 (NFR-02) |
 
 ---
 

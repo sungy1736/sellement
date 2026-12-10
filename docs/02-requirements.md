@@ -1,8 +1,10 @@
 # 02. 요구사항 정의서
 
-> 상태: 초안 (2026-12-09)
-> 기준: [01-planning.md](01-planning.md) 결정 사항, [07-screens.md](07-screens.md) 화면 목록
-> 서비스명: Sellement
+| 항목 | 내용 |
+|---|---|
+| 상태 | 초안 (2026-12-09) |
+| 기준 | [01-planning.md](01-planning.md) 결정 사항, [07-screens.md](07-screens.md) 화면 목록 |
+| 서비스명 | Sellement |
 
 ---
 

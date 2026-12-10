@@ -1,8 +1,10 @@
 # 07. 화면 설계
 
-> 상태: 초안 (2026-12-09)
-> 기준: [01-planning.md](01-planning.md) v0.3 "결정 사항". 요구사항 ID는 [02-requirements.md](02-requirements.md) 7절 참고.
-> UI: React + TypeScript + Ant Design
+| 항목 | 내용 |
+|---|---|
+| 상태 | 초안 (2026-12-09) |
+| 기준 | [01-planning.md](01-planning.md) v0.3 "결정 사항". 요구사항 ID는 [02-requirements.md](02-requirements.md) 7절 참고 |
+| UI | React + TypeScript + Ant Design |
 
 ---
 

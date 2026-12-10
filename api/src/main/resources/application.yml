@@ -29,6 +29,13 @@ spring:
     # 화면(뷰)까지 DB 연결을 붙잡지 않는다. 지연 로딩은 서비스 계층 안에서 끝낸다.
     open-in-view: false
 
+  # 목록 API의 page, size 파라미터 (docs/05-api.md 1.3절). size를 100보다 크게 요청해도 100으로 줄인다.
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
 # 포트. 기본 8080. 8080이 이미 사용 중이면 .env의 SERVER_PORT로 바꾼다.
 server:
   port: ${SERVER_PORT:8080}
