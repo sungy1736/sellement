@@ -301,7 +301,7 @@ Closes #
 ## 이 프로젝트에서 쓴 곳
 - api/src/main/java/com/sellement/order/domain/Order.java (주문 ↔ 주문 항목)
 ## 헷갈렸던 것
-## 면접 질문과 내 답
+## 면접 질문
 - Q. 지연 로딩을 쓴 이유는?
 ## 강의 참고 (강의명, 섹션)
 ```
