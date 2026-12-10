@@ -89,6 +89,27 @@ public final class ItemResponse {               // final: 상속 불가
 | 짧다 | DTO가 수십 개 생겨도 읽기 쉽다 |
 | Jackson이 이해한다 | 칸 이름이 JSON 키가 된다 → `{"name":"상품 1"}` |
 
+### record에는 빈 생성자가 없다
+
+```java
+public record OrderProperties(Duration paymentExpiry, Duration autoConfirmAfter,
+                              String autoConfirmCron, String expireCron) { }
+
+new OrderProperties();                                            // 컴파일 오류: 칸 4개를 받는 생성자뿐
+new OrderProperties(Duration.ofMinutes(30), Duration.ofDays(7),
+                    "0 0 1 * * *", "0 */10 * * * *");             // 됨: 모든 칸을 순서대로
+```
+
+| 클래스 | 생성자를 안 쓰면 | 빈 생성자 `new X()` |
+|---|---|---|
+| 일반 클래스 | 컴파일러가 **빈 생성자**를 만들어 준다 | 된다 |
+| 일반 클래스 + 생성자를 하나라도 직접 씀 | 빈 생성자를 만들어 주지 않는다 | 안 된다 (직접 써야 함) |
+| record | 컴파일러가 **모든 칸을 받는 생성자**(canonical constructor)를 만든다. 이게 "생성자를 하나 쓴 것"과 같아서 빈 생성자는 없다 | 안 된다 (직접 추가하려면 그 안에서 `this(...)`로 모든 칸에 값을 넘겨야 한다) |
+
+- 이유: record의 칸은 `final`이다. 빈 생성자로 만들면 칸이 정해지지 않은 채 끝나는데, `final`은 생성자가 끝나기 전에 반드시 값이 정해져야 한다.
+- 설정 record(`OrderProperties`)는 스프링이 `application.yml` 값을 읽어 이 생성자로 만든다 (02 학습 문서). 그래서 코드에서 `new` 할 일이 거의 없고, 필요한 곳에서 **주입받는다**.
+- 테스트에서 직접 만들 때만 모든 값을 넣어 `new` 한다.
+
 **record를 쓰지 않는 곳:** JPA 엔티티. 엔티티는 상태가 바뀌어야 하고(`orderItem.cancel()`), JPA가 기본 생성자와 프록시(상속)를 요구하기 때문이다 (M3에서 다룬다).
 
 ## 4. Spring Data의 `Pageable`: 쿼리 파라미터 → 페이지 요청

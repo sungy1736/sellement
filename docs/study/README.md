@@ -11,6 +11,7 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | [03-flyway-schema.md](03-flyway-schema.md) | Flyway 마이그레이션, DB 제약(CHECK·배제·부분 유니크), local 시드 | #6 Flyway 초기 스키마 |
 | [04-error-response.md](04-error-response.md) | 에러 코드, 업무 예외, ProblemDetail 처리기, 검증 실패, 목록 응답 | #7 공통 에러 응답 |
 | [05-trace-logging.md](05-trace-logging.md) | 요청 추적 ID 필터, MDC, 로그 형식 | #8 요청 추적 ID 필터와 로깅 |
+| [06-module-boundary.md](06-module-boundary.md) | Spring Modulith 모듈 경계 검사, 열린 모듈, 모듈 구조 문서 | #9 Spring Modulith 모듈 경계 검사 |
 
 ### 기술 문서 (`tech/`)
 
@@ -25,6 +26,7 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | [spring-mvc-flow.md](tech/spring-mvc-flow.md) | 요청 → 필터 → DispatcherServlet → 컨트롤러 → 예외 처리기 | #7 |
 | [testing.md](tech/testing.md) | 단위·슬라이스·통합 테스트와 수동 테스트 | #7 |
 | [servlet-filter-mdc.md](tech/servlet-filter-mdc.md) | 서블릿 필터, 템플릿 메서드, 필터 순서, MDC와 ThreadLocal | #8 `TraceIdFilter` |
+| [java-package-module.md](tech/java-package-module.md) | 접근 제어의 한계, Modulith가 모듈을 읽는 법, OPEN·`@NamedInterface`, package-info | #9 `ModularityTest` |
 
 ## 코드 한 줄씩 읽기: 순서
 
@@ -49,6 +51,8 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | 14 | 연습용 주소로 직접 호출, 디버거로 흐름 보기 | 04 문서 4절 |
 | 15 | 요청마다 추적 ID: `TraceIdFilter`와 로그 형식 | 05 문서 1~2절 |
 | 16 | ID가 로그·헤더·에러 응답으로 가는 흐름, 직접 확인 | 05 문서 3~4절 |
+| 17 | 모듈 경계 검사: Modulith 설정, 열린 모듈, `ModularityTest` | 06 문서 1~2절 |
+| 18 | 검사가 잡는 것, 일부러 어겨 보기 | 06 문서 3~4절 |
 
 새 기능을 만들면 해당 영역의 학습 문서를 추가하고, 이 표에 다음 단계를 이어 적는다.
 
