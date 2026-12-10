@@ -1,0 +1,237 @@
+# Sellement: Claude Code 작업 안내
+
+이 파일은 Claude Code가 이 저장소에서 작업을 시작할 때 먼저 읽는 안내서다.
+프로젝트가 무엇인지, 어디까지 진행했는지, 어떤 방식으로 함께 작업하는지를 담는다.
+세부 내용은 `docs/`가 원본이다. 이 파일과 문서가 다르면 **문서를 따르고 이 파일을 고친다.**
+
+---
+
+## 1. 프로젝트 한눈에 보기
+
+**Sellement: 오픈마켓 셀러 정산 시스템.** 구매자가 주문·결제하면 토스페이먼츠(테스트 API)로 승인하고, 구매확정된 주문 항목을 셀러별로 정산(판매액 − 수수료)해 정산 담당자가 확정·지급 처리한다.
+
+```
+구매자 → (주문·결제) → Sellement ↔ 토스페이먼츠 테스트 API
+                         ↓ 구매확정 후 D+n 영업일
+정산 담당자 → (확정·지급 처리) → 셀러
+```
+
+- **목적:** Spring Boot·JPA를 영역별로 익히면서, 결제·정산의 금액 정합성(중복 반영 방지, 부분취소 한도, 이중 정산 방지)을 실제로 구현한다.
+- **구조:** 모듈형 모놀리스로 시작하고 모듈 경계를 지켜 나중에 서비스 분리가 가능하게 한다.
+- **실제 돈은 움직이지 않는다.** 토스 테스트 환경만 쓰고, 셀러 송금은 "지급 완료" 상태 관리까지만 한다.
+
+### 범위
+
+| 포함 (MVP) | 제외 |
+|---|---|
+| 구매자 화면: 회원가입·로그인, 상품 목록, 장바구니, 주문서, 결제, 결제 결과, 내 주문 | 검색, 리뷰, 소셜 로그인, 상품 옵션, 쿠폰·포인트 |
+| 백오피스: 셀러·수수료 정책, 주문, 정산, 배치 이력, 휴일, 사용자, 대시보드 | 배송 관리 (결제 후 일정 기간이 지나면 구매확정) |
+| 토스 결제 승인·조회·취소·부분취소 | 다중 PG, 세금계산서·회계 |
+| 자동 구매확정 스케줄러, 정산 배치 | Kafka, Kubernetes |
+| Docker, AWS EC2 배포, GitHub Actions | 실제 송금(지급대행) |
+
+**확장 (MVP 이후, 순서대로):** 웹훅·멱등성 → 대사(토스 내역과 내부 원장 대조) → 성능 개선 → 셀러 로그인·감사 로그 → (선택) 결제 모듈 서비스 분리
+
+---
+
+## 2. 기술 스택
+
+| 영역 | 선택 |
+|---|---|
+| 백엔드 | **Spring Boot 4.2**, Java 21 (Temurin), Gradle (Groovy) |
+| 백엔드 라이브러리 | Spring Web MVC, Data JPA (Hibernate 7), Security (세션), Validation, Flyway, Actuator, springdoc(Swagger), Lombok, RestClient |
+| DB | PostgreSQL 18 |
+| 테스트 | JUnit 5, AssertJ, Spring Modulith(모듈 경계 검사, 테스트 전용) |
+| 프론트엔드 (예정) | React + TypeScript + Vite, Ant Design, TanStack Query, axios, react-hook-form + zod, ECharts |
+| 인프라 (예정) | Docker Compose, Nginx, AWS EC2, GHCR, GitHub Actions |
+
+Spring Boot 3.x로 계획했다가 4.2로 바꿨다 (3.x 무료 지원 종료, Initializr에서 생성 불가). 강의는 3.x 기준이라 다른 점을 학습 문서에 기록한다 (`docs/study/01-boot-project-setup.md` 7절).
+
+---
+
+## 3. 문서 지도
+
+| 문서 | 내용 | 자주 보는 곳 |
+|---|---|---|
+| `docs/01-planning.md` | 기획서: 배경, 범위, 아키텍처, 공수(MVP 40MD), 일정, 리스크 | 끝의 "결정 사항" 표 |
+| `docs/02-requirements.md` | 요구사항 FR-AUTH/SEL/CAT/ORD/PAY/STL/DSH/SYS, FR-EXT, NFR-01~16 | 화면↔요구사항 매핑 |
+| `docs/03-business-rules.md` | 상태 다이어그램, 업무 규칙(ORD-R, ITEM-R, PAY-R, STL-R, SEL-R, ACC-R, AMT-R, DAY-R, BAT-R), 계산 예시, 동시성 | 6절 설정값 CFG-01~05 |
+| `docs/04-erd.md` | 테이블 15개, 이름 규칙, 인덱스 | 1절 설계 원칙, 3절 테이블 정의 |
+| `docs/05-api.md` | API 48개(구매자 S-01~15, 백오피스 A-01~33), ProblemDetail 에러, 에러 코드 | 3절 상세 명세 |
+| `docs/06-architecture.md` | 패키지 구조, 모듈 경계 규칙, 이벤트, 트랜잭션 흐름, 보안, 설정·프로필, 프론트 구조, 테스트 | 2절, 4절, 7절 |
+| `docs/07-screens.md` | 화면 26개(MVP 19개), 메뉴, 흐름, 와이어프레임 | 3절 화면 목록 |
+| `docs/08-dev-process.md` | 저장소, 브랜치, 이슈·라벨·마일스톤, 커밋·PR, 로컬 환경, 코딩 규칙, CI/CD, 학습 기록, ADR | 3절 작업 절차 |
+| `docs/study/` | 학습 문서 (목차와 "코드 한 줄씩 읽기" 순서: `docs/study/README.md`) | |
+
+---
+
+## 4. 핵심 설계 (요약)
+
+### 백엔드 구조
+
+```
+com.sellement
+├ SellementApiApplication.java   시작점 (@SpringBootApplication, @ConfigurationPropertiesScan)
+├ common       공통: 설정(Clock 등), 에러, 보안, 페이징
+├ auth         로그인, 계정 (admin_users, buyers)
+├ seller       셀러, 수수료 정책, 휴일, 영업일 계산
+├ catalog      상품, 재고
+├ order        장바구니, 주문, 주문 항목, 구매확정
+├ payment      결제 승인·취소, PaymentGateway
+├ settlement   정산 배치, 정산, 확정·지급
+└ dashboard    대시보드 조회 (읽기 전용)
+```
+
+- 모듈 안은 `api`(컨트롤러·DTO) / `application`(유스케이스, 트랜잭션, `{Module}Facade`) / `domain`(엔티티·규칙·리포지토리) / `infra`(외부 연동) 4층.
+- **모듈 경계:** 다른 모듈은 `Facade`와 이벤트로만 쓴다. 엔티티 연관관계는 같은 모듈 안에서만, 다른 모듈은 `Long sellerId`처럼 ID로. 순환 의존 금지. Spring Modulith 테스트로 검사한다 (06 2.3).
+- **상태 변경은 엔티티 메서드로만** (`orderItem.cancel(qty)`처럼). setter를 열지 않는다.
+- **결제 승인은 트랜잭션 3개로 나눈다.** 토스 호출 동안 DB 트랜잭션을 잡지 않는다 (06 4.1).
+- **결제 연동은 `PaymentGateway` 인터페이스.** 실제 `TossPaymentGateway` + 테스트용 `FakePaymentGateway`(`fake-pg` 프로필, 결제 기능 때 만든다).
+- **보안:** 세션 로그인. `SecurityFilterChain` 2개 (`/api/shop/**` 구매자, `/api/admin/**` 백오피스). 계정 테이블도 분리.
+- **에러 응답:** ProblemDetail(RFC 9457) + `code` 필드. 성공 응답은 감싸지 않는다.
+
+### 업무 규칙에서 꼭 기억할 것
+
+| 규칙 | 내용 |
+|---|---|
+| 수수료 | 주문 항목별로 계산 후 원 단위 반올림(HALF_UP). 중간 계산은 BigDecimal. 금액 컬럼은 bigint(원) |
+| 수수료율 | 셀러별·기간별 정책. **구매확정일**에 적용 중인 율. 새 정책 시작일은 내일 이후 |
+| 정산일 | 구매확정일 기준 D+n 영업일(셀러별, 기본 3). 확정 시점에 고정. 휴일은 테이블로 관리 |
+| 구매확정 | 결제 후 7일 자동. 구매확정 후에는 취소 불가 |
+| 취소 | 수량 단위 부분취소. 재고는 승인 때 차감, 취소 때 복구 |
+| 이중 정산 방지 | `settlement_items.order_item_id` 유니크 |
+| 배치 | 동시에 RUNNING 배치는 하나만 (부분 유니크 인덱스). 수수료 기간 겹침은 PostgreSQL 배제 제약 |
+| 주문번호 | `ORD-yyyyMMdd-영숫자8자리` |
+
+### 설정값 (03 6절 CFG)
+
+업무 규칙의 실제 값은 `application.yml`, 개발할 때 빨리 확인하려고 줄인 값은 `application-local.yml`.
+
+| 키 | 실제 값 | local |
+|---|---|---|
+| `sellement.order.payment-expiry` (CFG-01 미결제 만료) | 30m | 3m |
+| `sellement.order.auto-confirm-after` (CFG-02 자동 구매확정) | 7d | 5m |
+| `sellement.order.auto-confirm-cron` / `expire-cron` (CFG-03) | 매일 01:00 / 10분마다 | 매분 |
+| `sellement.settlement.batch-cron` (CFG-03 정산 배치) | 매일 02:00 | 매분 |
+| `sellement.auth.max-login-failures` / `buyer-lock-duration` (CFG-04) | 5회 / 30m | 5회 / 1m |
+| `sellement.settlement.rounding-mode` (CFG-05) | HALF_UP | HALF_UP |
+| `sellement.settlement.allow-future-base-date` | false | true |
+
+### DB 규칙 (04 1절)
+
+- 테이블 복수형 snake_case, 접두어 없음. PK `id bigint`. FK `{대상}_id`. 금액 `_amount`(bigint), 날짜 `_date`, 시각 `_at`(timestamptz), 처리자 `_by`.
+- **테이블은 Flyway 마이그레이션으로만 만든다** (`ddl-auto: none`).
+- **모든 테이블과 모든 컬럼에 한글 `COMMENT ON`**을 같은 마이그레이션 파일에 단다. 상태 컬럼은 가능한 값도 적는다. Flyway가 만드는 `flyway_schema_history`는 `R__comment_flyway_schema_history.sql`로 주석을 단다.
+- 로컬 시드 데이터: `db/seed-local/R__seed_local_data.sql` (local 프로필에서만).
+
+---
+
+## 5. 진행 상황
+
+### GitHub
+
+- 저장소: `sungy1736/sellement` (공개, 모노레포). 기본 브랜치 `develop`.
+- 이슈·마일스톤·Projects 보드로 관리한다. 보드: Todo → In Progress → In Review → Done.
+
+### 마일스톤과 이슈
+
+| 마일스톤 | 이슈 | 상태 |
+|---|---|---|
+| M1 기획·설계 | 기획·설계 문서 01~08 | 완료 |
+| | #1 결정 기록(ADR) 0001~0007 작성 | 할 일 |
+| | #2 토스페이먼츠 테스트 키 발급 확인 (사용자가 직접 가입) | 할 일 |
+| M2 기반 구축 | #3 Spring Boot 프로젝트 생성 | 완료 (PR #12) |
+| | #5 설정값 구성 (local) | 구현 완료, PR 단계 |
+| | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 다음 |
+| | #6 Flyway 초기 스키마 (테이블 만들기) | |
+| | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | |
+| | #8 요청 추적 ID 필터와 로깅 | |
+| | #9 Spring Modulith 모듈 경계 검사 | |
+| | #10 React 프로젝트 생성 (web/) | |
+| | #11 GitHub Actions PR 빌드·테스트 (CI에는 `.env`가 없으니 테스트용 DB 설정이 필요) | |
+| M3 개발 1차 | auth, seller, catalog·order, payment | |
+| M4 개발 2차 | settlement, 대시보드 | |
+| M5 배포 | EC2, CI/CD, README | |
+| M6~ 확장 | 01 6.2 순서 | |
+
+### 지금까지 만든 것 (api/)
+
+| 이슈 | 만든 것 |
+|---|---|
+| #3 | Spring Boot 4.2 프로젝트, 모듈 패키지 골격(`package-info.java`), `.env`로 DB 연결, 포트를 `SERVER_PORT`로 변경 가능, `.editorconfig`·`.gitattributes`·이슈/PR 템플릿 |
+| #5 | `application.yml`(실제 값, 기본 프로필 local), `application-local.yml`(줄인 값, SQL 로그), `OrderProperties`·`AuthProperties`·`SettlementProperties`(record + `@Validated`), `ClockConfig`(Asia/Seoul), 설정값 테스트 |
+
+### 계획에서 바뀐 것 (이유)
+
+| 바뀐 것 | 이유 |
+|---|---|
+| 서버 배포용 프로필(prod)은 지금 만들지 않는다 | 개발은 local로만 한다. AWS·Docker를 구축할 때 배포용 프로필을 만든다 |
+| `fake-pg` 프로필은 결제 기능 때 만든다 | 쓰는 곳이 생길 때 만든다 |
+| Docker Compose 대신 설치된 PostgreSQL을 쓴다 (#4 임시 방안) | Docker는 나중에 별도 이슈로 바꾼다. `docs/08-dev-process.md` 9절의 Docker 순서는 #4에서 현재 방식으로 고친다 |
+| 배치 실행 시각 키를 모듈별로 (`order.*-cron`, `settlement.batch-cron`) | 설정값은 쓰는 모듈이 갖는다. `expire-cron`은 구현 중 빠진 것을 찾아 추가 |
+| 학습: 퀴즈 → 코드 한 줄씩 + 흐름 따라가기 | 개념을 한꺼번에 많이 다루면 따라가기 어려웠다 |
+
+---
+
+## 6. 함께 작업하는 방식
+
+### 진행
+
+- **확인 후 진행.** 지시를 받으면 먼저 관련 파일을 읽고, 무엇을 바꾸고 어떤 명령을 실행할지 짧게 계획을 말한 뒤 확인을 받고 진행한다. 읽기와 단순 확인은 묻지 않아도 된다.
+- **커밋·push·PR 생성·이슈 수정은 승인 후에만** 한다. merge는 사용자가 GitHub 웹에서 직접 한다.
+- 설계에서 막히면 추천안과 이유 한 줄을 제시하고 진행한다. 구현하면서 설계와 안 맞는 곳(구멍)을 찾으면 해당 문서를 고치고 무엇을 왜 바꿨는지 알린다.
+- 앞서 정한 내용을 바꿀 때는 무엇이 바뀌었고 왜인지 함께 말한다.
+
+### 학습
+
+- 한 번에 개념 1~2개만 다룬다. 실제로 쓰일 때 설명한다 (미리 몰아서 설명하지 않는다).
+- 순서: ① 할 일 3줄 요약 → ② 작은 단위로 구현 → ③ **코드 한 줄씩 설명** → ④ 값·요청이 어느 파일을 거쳐 어디서 쓰이는지 **흐름 따라가기** + 실행해서 눈으로 확인 → ⑤ 직접 작은 수정 해 보기 → ⑥ 학습 문서 작성
+- 퀴즈는 요청할 때만 낸다. 퀴즈 해설 표에는 "내 답" 열을 두지 않는다 (`#`, 정답, 설명만).
+- **설명은 학습 문서에 남긴다.**
+  - 영역 하나 = 문서 하나: `docs/study/{번호}-{영역}.md`. 이미 있는 영역이면 그 문서의 해당 절에 넣는다. 새 영역이면 새 번호 문서를 만든다.
+  - 형식: 한 줄 요약 / 코드와 줄마다 주석 / 이미 본 효과와 연결한 표 / 기억할 것 2개 / 눈으로 확인 (IntelliJ, 브라우저, DB)
+  - `docs/study/README.md`의 문서 목록과 "코드 한 줄씩 읽기" 순서 표를 함께 갱신한다.
+  - 관련 기능과 같은 PR로 커밋한다.
+- 확인 방법은 IntelliJ 기준으로 알려 준다 (테스트는 `src/test` 파일의 ▶, 결과는 Run 창).
+
+### 대화
+
+- 한국어로, 짧고 쉽게. 헷갈려 하면 단계를 나눠 다시 설명한다.
+- 이슈는 번호만 말하지 않고 이름을 붙인다. 예: "#6 테이블 만들기"
+- 다음 할 일을 말할 때는 지금 어디까지 왔는지 한 줄로 먼저 알려 준다.
+
+### 문서
+
+- 문서, README, 이슈, PR에서 이 프로젝트를 "취업용 작품집"을 뜻하는 단어로 부르지 않는다. 그냥 "프로젝트"라고 쓴다.
+- 개인정보(이메일, 전화번호), 작업하는 PC에 대한 설명, 강의 자료를 저장소에 올리지 않는다.
+- 설계 문서마다 끝에 "결정 사항"이나 "설계하면서 찾은 것"이 있다. 결정이 바뀌면 거기에 이유와 함께 남긴다.
+
+---
+
+## 7. Git 규칙 (`docs/08-dev-process.md`)
+
+- 브랜치: `main`, `develop`(둘 다 보호: PR로만 merge, 직접 push 금지) + `feature/{이슈번호}-{요약}` (develop에서 만든다)
+- 작업 절차: 이슈 → 브랜치 → 커밋 → push → develop으로 PR(본문 `Closes #번호`) → 사용자가 웹에서 확인 후 squash merge → 브랜치 자동 삭제
+- 커밋: Conventional Commits, `type: 내용 (#이슈번호)`. type은 `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. 코드와 문서는 커밋을 나눈다.
+- **커밋 작성자 이메일은 GitHub noreply 주소**를 쓴다. 새 PC에서 clone하면 커밋 전에 저장소 단위로 설정한다: `git config user.email "62998693+sungy1736@users.noreply.github.com"` (개인 이메일이 공개 저장소에 남지 않게)
+- 라벨: `type: *`, `area: backend|frontend|infra|docs`, `priority: high`
+- PR 템플릿: 관련 이슈 / 작업 내용 / 변경 사항·설계 판단 / 테스트 / 스크린샷
+- `gh` CLI로 이슈·PR을 다룬다.
+
+---
+
+## 8. 로컬 실행
+
+- 비밀 값(DB 비밀번호, 토스 키)은 `api/.env`에만 둔다. 커밋하지 않는다. 견본은 `api/.env.example` (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, 선택 `SERVER_PORT`).
+- `application.yml`이 `spring.config.import: optional:file:.env[.properties]`로 `.env`를 읽는다.
+- **시스템 환경변수는 설정하지 않는다.** 터미널에서 Gradle을 돌릴 때는 그 명령에서만 `JAVA_HOME`을 지정한다.
+  ```bash
+  # api 폴더에서
+  export JAVA_HOME="<JDK 21 경로>" && ./gradlew test
+  export JAVA_HOME="<JDK 21 경로>" && ./gradlew bootRun
+  ```
+  IntelliJ는 Project SDK와 Gradle JVM을 JDK 21로 지정해 쓴다.
+- 포트는 `.env`의 `SERVER_PORT`로 바꾼다 (기본 8080). **이미 포트를 쓰는 다른 프로그램을 강제로 끄지 않는다.**
+- 프로필을 지정하지 않으면 `local`로 실행된다.
+- 확인: `GET /actuator/health` → `{"status":"UP"}`. 로그인 설정 전이라 다른 주소는 401이 정상이다.
+- 테스트는 실제 DB에 연결한다 (`contextLoads`). 설정값 테스트(`SellementPropertiesTest`)는 DB 없이 돈다.

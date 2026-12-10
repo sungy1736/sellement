@@ -1,0 +1,21 @@
+# ============================================================
+# local 프로필: 내 PC 개발용
+# 시간 관련 규칙을 짧게 줄여 바로 결과를 확인할 수 있게 한다 (03 6절).
+# ============================================================
+sellement:
+  order:
+    payment-expiry: 3m
+    auto-confirm-after: 5m
+    auto-confirm-cron: "0 * * * * *"   # 매분 0초
+    expire-cron: "15 * * * * *"         # 매분 15초
+  auth:
+    buyer-lock-duration: 1m
+  settlement:
+    allow-future-base-date: true       # 미래 날짜로 정산 배치를 미리 돌려 본다
+    batch-cron: "30 * * * * *"         # 매분 30초 (자동 구매확정 다음)
+
+# 실행되는 SQL과 바인딩 값을 로그로 본다
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

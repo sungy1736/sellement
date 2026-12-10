@@ -32,7 +32,7 @@ flowchart LR
 
 ```
 com.sellement
-├ SellementApplication.java
+├ SellementApiApplication.java
 ├ common        공통 (설정, 에러, 보안, 페이징, 시간)
 ├ auth          로그인, 계정 (admin_users, buyers)
 ├ seller        셀러, 수수료 정책, 휴일, 영업일 계산
@@ -122,7 +122,7 @@ Spring 공식 프로젝트인 Spring Modulith를 테스트에만 쓴다. 테스�
 ```java
 @Test
 void 모듈_경계를_지킨다() {
-    ApplicationModules.of(SellementApplication.class).verify();
+    ApplicationModules.of(SellementApiApplication.class).verify();
 }
 ```
 
@@ -311,7 +311,7 @@ SecurityFilterChain #2  securityMatcher("/api/admin/**")
 src/main/resources
 ├ application.yml          공통
 ├ application-local.yml    로컬 (짧은 시간 설정, SQL 로그)
-└ application-prod.yml     운영 (환경 변수로 비밀 정보 주입)
+└ application-{배포}.yml   서버 배포용 (AWS·Docker 구축 때 추가, 환경 변수로 비밀 정보 주입)
 db/migration                스키마 (모든 환경)
 ├ V1__create_auth.sql
 ├ V2__create_seller.sql
@@ -320,21 +320,33 @@ db/seed-local               시드 데이터 (local 프로필에서만 Flyway �
 └ R__seed_local_data.sql
 ```
 
-업무 설정값은 `@ConfigurationProperties`로 묶어 타입 있는 객체로 쓴다 (03 6절 CFG).
+- 프로필을 지정하지 않으면 `local`로 실행한다 (`spring.profiles.default: local`).
+- 개발 단계에서는 `local` 프로필만 쓴다. 서버 배포용 프로필은 AWS·Docker를 구축할 때 만든다 (이름도 그때 정한다).
+- `application.yml`에 업무 규칙의 실제 값을 두고, `application-local.yml`은 바꿀 값만 덮어쓴다.
+- 업무 설정값은 모듈별 `@ConfigurationProperties` record로 묶어 타입 있는 객체로 쓴다 (03 6절 CFG). 값이 비거나 틀리면 앱이 뜨지 않는다 (`@Validated`).
+- 현재 시각은 `Clock` 빈(Asia/Seoul)으로 주입받는다. `now()`를 직접 부르지 않는다.
+
+| 설정 클래스 | prefix | 위치 |
+|---|---|---|
+| `OrderProperties` | `sellement.order` | `order.application` |
+| `AuthProperties` | `sellement.auth` | `auth.application` |
+| `SettlementProperties` | `sellement.settlement` | `settlement.application` |
+| `ClockConfig` | - | `common.config` |
 
 ```yaml
 sellement:
   order:
     payment-expiry: 30m          # CFG-01 (local: 3m)
     auto-confirm-after: 7d       # CFG-02 (local: 5m)
+    auto-confirm-cron: "0 0 1 * * *"   # CFG-03 (local: 매분)
+    expire-cron: "0 */10 * * * *"      # CFG-03 (local: 매분)
   auth:
+    max-login-failures: 5        # ACC-R2
     buyer-lock-duration: 30m     # CFG-04 (local: 1m)
   settlement:
     rounding-mode: HALF_UP       # CFG-05
     allow-future-base-date: false  # local: true (FR-STL-12)
-  scheduler:
-    auto-confirm-cron: "0 0 1 * * *"   # CFG-03
-    settlement-cron: "0 0 2 * * *"
+    batch-cron: "0 0 2 * * *"    # CFG-03 (local: 매분)
 toss:
   secret-key: ${TOSS_SECRET_KEY}   # 저장소에 올리지 않음 (NFR-06)
   base-url: https://api.tosspayments.com
