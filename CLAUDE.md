@@ -144,8 +144,8 @@ com.sellement
 | | #5 설정값 구성 (local) | 완료 (PR #13) |
 | | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 완료 (PR #14) |
 | | #6 Flyway 초기 스키마 (테이블 만들기) | 완료 (PR #15) |
-| | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | 구현 완료, PR 단계 |
-| | #8 요청 추적 ID 필터와 로깅 | |
+| | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | 완료 (PR #16) |
+| | #8 요청 추적 ID 필터와 로깅 | 구현 완료, 확인·PR 단계 |
 | | #9 Spring Modulith 모듈 경계 검사 | |
 | | #10 React 프로젝트 생성 (web/) | |
 | | #11 GitHub Actions PR 빌드·테스트 (CI에는 `.env`가 없으니 테스트용 DB 설정이 필요) | |
@@ -163,6 +163,7 @@ com.sellement
 | #4 | `deploy/local/create-db.sql`(계정·DB 생성, 비밀번호는 실행 때 입력, 다시 실행해도 안전), 08 문서 9절 실행 순서를 설치형 PostgreSQL 기준으로 |
 | #6 | Flyway `V1__auth` ~ `V6__settlement`(테이블 15개, 제약·인덱스·한글 주석), `R__comment_flyway_schema_history`, local 시드 `db/seed-local/R__seed_local_data.sql`(계정 admin·ops·buyer, 셀러 3, 상품 6), `SchemaCommentTest`(주석 빠짐 검사) |
 | #7 | `common/error`: `ErrorCode`(05 4절 29개), `BusinessException`, `GlobalExceptionHandler`(업무 예외·검증 실패·500 → ProblemDetail + `code`, `traceId`는 MDC에 있을 때만), `common/web/PageResponse`, 목록 size 기본 20·최대 100, local 전용 확인 주소 `/api/dev/**` |
+| #8 | `common/web/TraceIdFilter`(요청마다 12자리 ID → MDC `traceId`, 응답 헤더 `X-Trace-Id`, Security보다 먼저), 로그 형식 `logging.pattern.correlation`, `TraceIdFilterTest`. 배포용 JSON 로그는 배포 프로필 때 |
 
 ### 계획에서 바뀐 것 (이유)
 
@@ -174,6 +175,7 @@ com.sellement
 | 배치 실행 시각 키를 모듈별로 (`order.*-cron`, `settlement.batch-cron`) | 설정값은 쓰는 모듈이 갖는다. `expire-cron`은 구현 중 빠진 것을 찾아 추가 |
 | 학습: 퀴즈 → 코드 한 줄씩 + 흐름 따라가기 | 개념을 한꺼번에 많이 다루면 따라가기 어려웠다 |
 | 학습: Java·Spring 원리는 기술 문서 `docs/study/tech/`로 따로 (#7부터) | 기능 문서에 원리까지 넣으니 너무 길어졌다 |
+| 구현: Claude가 짜기 → 사용자가 짜고 Claude가 돕기 (M3부터, 6절) | 읽기만 해서는 실무에서 혼자 짤 수 없다. 문법 예제 → 단계별 빈칸 채우기 → 리뷰로 바꿨다 (#8 때 정함) |
 | 테스트·서버 실행은 사용자가 IntelliJ에서 직접 (#6부터) | Claude의 Gradle과 IntelliJ가 build 폴더를 함께 써서 충돌했다. 서버는 Gradle 창 → bootRun |
 
 ---
@@ -199,6 +201,33 @@ com.sellement
   - Java·Spring 원리(문법 → 스프링 내부 → Boot 자동 설정)는 `docs/study/tech/{주제}.md`에 쓰고 기능 문서에서 링크한다.
   - `docs/study/README.md`의 문서 목록과 "코드 한 줄씩 읽기" 순서 표를 함께 갱신한다.
   - 관련 기능과 같은 PR로 커밋한다.
+### 구현 방식: 사용자가 짜고 Claude가 돕는다 (M3부터)
+
+목표는 실무에서 혼자 짤 수 있게 되는 것이다. Claude가 짠 코드를 읽는 것만으로는 부족하다.
+
+| 순서 | 내용 |
+|---|---|
+| 1. 문법 예제 | 이슈를 시작할 때 그 이슈에 필요한 문법만 프로젝트와 상관없는 작은 예제(5~10줄)로 보여 준다. 강의에서 들을 섹션이 있으면 알려 준다 (다음 이슈 직전에 그 부분만) |
+| 2. 사용자가 구현 | 아래 단계에 맞춰 Claude가 틀을 주고 사용자가 짠다. 예제는 복사하지 않고 참고만 한다 |
+| 3. 막히면 힌트 | ① 방향 → ② 쓸 클래스·메서드 이름 → ③ 예시 코드. 필요한 만큼만 준다. 에러가 나면 바로 고치지 않고 어디를 볼지(로그 줄, 디버거 위치)부터 알려 준다 |
+| 4. 리뷰 | 사용자가 "완료"라고 하면 Claude가 파일을 읽고 실무 코드 리뷰처럼 코멘트한다. 고치는 것도 사용자가 한다. 동작하면 Claude와 다른 방식이어도 인정한다 |
+| 5. 왜 3줄 | 이슈를 마칠 때 "왜 이렇게 짰나"를 사용자가 3줄로 쓴다. Claude는 다듬기만 하고 학습 문서에 넣는다 |
+
+**도움을 줄여 가는 단계** (막힘이 줄면 올리고, 어려우면 내린다)
+
+| 단계 | Claude가 주는 것 | 사용자가 하는 것 |
+|---|---|---|
+| 1. 빈칸 채우기 | 클래스 뼈대, 메서드 이름·매개변수, 메서드 안의 `// TODO` 주석 | 메서드 몸통 |
+| 2. 이름만 받기 | 만들 클래스·메서드 이름과 한 줄 설명 | 구조와 몸통 |
+| 3. 요구사항만 받기 | 문서의 규칙 번호와 완료 조건(통과할 테스트) | 설계부터 전부 |
+
+- **사용자가 짜는 것(핵심):** 엔티티와 상태 변경 메서드, 서비스와 트랜잭션, 수수료·정산 계산, 테스트(처음엔 Claude가 하나를 보여 준다).
+- **Claude가 짜는 것(주변):** 설정 파일, Flyway SQL 초안, 시드 데이터, CI·Docker·배포, 반복되는 DTO, 문서 정리. 프론트엔드는 시작할 때 다시 정한다.
+- M2 기반 구축(#9 모듈 경계 검사 ~ #11 GitHub Actions)은 지금처럼 Claude가 짜고 설명한다.
+- 속도는 느려진다. 원래 계획한 공수(MVP 40MD)에 맞춘다.
+
+### 확인과 실행
+
 - 확인 방법은 IntelliJ 기준으로 알려 준다 (테스트는 `src/test` 파일의 ▶, 결과는 Run 창). **Claude는 Gradle을 실행하지 않는다.** 절차만 자세히 알려 주고 사용자가 실행한다. 기능 확인은 local 전용 `/api/dev/**` 주소를 직접 호출하는 수동 테스트로 한다.
 
 ### 대화

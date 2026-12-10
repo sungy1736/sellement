@@ -226,7 +226,10 @@ Closes #
      → 계정 sellement, DB sellement(UTF8)가 만들어진다. 이미 있으면 건너뛴다
 4. cd api && cp .env.example .env
      → DB_PASSWORD에 3에서 정한 비밀번호. 8080을 다른 프로그램이 쓰면 SERVER_PORT도
-5. JDK 21로 서버 실행 (IntelliJ ▶ 또는 ./gradlew bootRun). 프로필을 안 주면 local
+5. JDK 21로 서버 실행: IntelliJ Gradle 창 → api → Tasks → application → bootRun
+     (또는 api 폴더에서 ./gradlew bootRun). 프로필을 안 주면 local
+     → 메인 클래스의 ▶로 실행하면 작업 폴더가 저장소 맨 위라 .env를 못 찾는다
+       (study/01-boot-project-setup.md 9.7)
      → Flyway가 테이블을 만든다 (#6 이후)
 6. http://localhost:8080/actuator/health → {"status":"UP"}
 ```
@@ -250,6 +253,7 @@ Closes #
 | 엔티티 | setter를 열지 않는다. 상태 변경은 이름 있는 메서드로 (`confirm()`, `cancel(qty)`) |
 | 주입 | 생성자 주입 (`@RequiredArgsConstructor` 또는 생성자 직접 작성). 필드 주입 금지 |
 | 예외 | 업무 예외는 `BusinessException(ErrorCode)`만 던진다 |
+| 로그 | 문자열을 더하지 않고 `{}` 자리표시자로 쓴다. 연락처·비밀번호·토스 키는 남기지 않는다 (06 9절, NFR-07). 추적 ID는 필터가 자동으로 붙이니 직접 넣지 않는다 |
 | 트랜잭션 | `application` 계층에만 `@Transactional`. 조회는 `readOnly = true` |
 | 금액 | `long`. 계산 중간만 `BigDecimal` (03 AMT-R1, R2) |
 | 시간 | `LocalDate.now()` 직접 호출 금지, 주입받은 `Clock` 사용 |

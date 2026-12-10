@@ -36,6 +36,12 @@ spring:
         default-page-size: 20
         max-page-size: 100
 
+# 로그 한 줄마다 요청 추적 ID를 붙인다 (NFR-12). TraceIdFilter가 MDC에 넣은 traceId를 꺼낸다.
+# 기본 로그 형식의 스레드 이름 뒤 자리에 들어간다. 요청 밖의 로그(서버 시작, 배치)는 []로 비어 있다.
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "
+
 # 포트. 기본 8080. 8080이 이미 사용 중이면 .env의 SERVER_PORT로 바꾼다.
 server:
   port: ${SERVER_PORT:8080}
