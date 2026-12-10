@@ -6,7 +6,7 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 
 | 문서 | 내용 | 관련 이슈 |
 |---|---|---|
-| [01-boot-project-setup.md](01-boot-project-setup.md) | Spring Boot 프로젝트 구조와 의존성, DB 연결 | #3 Spring Boot 프로젝트 생성 |
+| [01-boot-project-setup.md](01-boot-project-setup.md) | Spring Boot 프로젝트 구조와 의존성, DB 연결, 로컬 DB 만들기 | #3 Spring Boot 프로젝트 생성, #4 로컬 DB 임시 세팅 |
 | [02-config-profiles.md](02-config-profiles.md) | 설정값과 프로필, 설정 객체, Clock | #5 설정값 구성 |
 
 ## 코드 한 줄씩 읽기: 순서
@@ -18,7 +18,8 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | 1 | 폴더 구조: 무엇이 어디 있나 | 01 문서 3절 |
 | 2 | `build.gradle`: 어떤 라이브러리를 쓰나 | 01 문서 4~5절 |
 | 3 | 서버가 켜지는 시작점 `SellementApiApplication` | 01 문서 6절 |
-| 4 | DB 연결과 비밀번호 숨기기 (`application.yml`, `.env`) | 01 문서 9절 |
+| 4 | DB 연결과 비밀번호 숨기기 (`application.yml`, `.env`) | 01 문서 9.2절 |
+| 4-1 | 다른 PC에서 DB 만들기 (`create-db.sql`) | 01 문서 9.6절 |
 | 5 | 프로필: 개발용 값으로 덮어쓰기 | 02 문서 2절 |
 | 6 | 설정값을 자바 객체로 받기 + 테스트 | 02 문서 "값 흐름 따라가기", 4절 |
 | 7 | 현재 시각 `Clock` | 02 문서 8절 |

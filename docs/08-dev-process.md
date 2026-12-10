@@ -18,7 +18,7 @@
 | `docs/study/` | 학습 노트 (12절) | 없음 |
 | `api/` | Spring Boot 백엔드 | API 이미지 |
 | `web/` | React 백오피스 + 구매자 화면 | Web 이미지 |
-| `deploy/` | docker-compose, Nginx 설정 | (EC2 배포 구성) |
+| `deploy/` | docker-compose, Nginx 설정. `deploy/local/`: 로컬 DB 생성 스크립트 | (EC2 배포 구성) |
 | `.github/` | Actions 워크플로, 이슈·PR 템플릿 | |
 
 - 저장소: `github.com/sungy1736/sellement` (public)
@@ -208,22 +208,30 @@ Closes #
 | IntelliJ IDEA | Community | 백엔드 IDE |
 | Node.js | 22 LTS | 프론트엔드 |
 | VS Code | 최신 | 프론트엔드·문서 |
-| Docker Desktop | 최신 | PostgreSQL 실행 |
+| PostgreSQL | 18 | DB (설치형. Docker 도입 전 임시) |
 | Git | 최신 |  |
 | GitHub CLI (`gh`) | 최신 | 저장소·이슈·PR을 터미널에서 관리 |
 
 ### 처음 실행 순서 (백엔드)
 
+> **임시 방안 (#4, 2026-12-10 변경):** Docker 대신 PC에 설치한 PostgreSQL을 쓴다. Docker Compose(`compose.local.yml`)는 나중에 별도 이슈로 바꾼다.
+
 ```
-1. git clone https://github.com/sungy1736/sellement.git && cd sellement/api
-2. cp .env.example .env          → 필요한 값 채우기 (토스 테스트 키 없으면 fake-pg 사용)
-3. docker compose -f compose.local.yml up -d     → PostgreSQL 실행
-4. ./gradlew bootRun --args='--spring.profiles.active=local,fake-pg'
-5. http://localhost:8080/swagger-ui.html 확인
+1. PostgreSQL 18 설치 (포트 5432, 관리자 계정 postgres의 비밀번호를 정해 둔다)
+2. git clone https://github.com/sungy1736/sellement.git && cd sellement
+3. psql -U postgres -f deploy/local/create-db.sql
+     → postgres 비밀번호, 그다음 새로 만들 sellement 계정 비밀번호를 입력
+     → 계정 sellement, DB sellement(UTF8)가 만들어진다. 이미 있으면 건너뛴다
+4. cd api && cp .env.example .env
+     → DB_PASSWORD에 3에서 정한 비밀번호. 8080을 다른 프로그램이 쓰면 SERVER_PORT도
+5. JDK 21로 서버 실행 (IntelliJ ▶ 또는 ./gradlew bootRun). 프로필을 안 주면 local
+     → Flyway가 테이블을 만든다 (#6 이후)
+6. http://localhost:8080/actuator/health → {"status":"UP"}
 ```
 
 - `.env.example`에는 키 이름만 적고 값은 비워 커밋한다. 실제 값은 `.env`에만 둔다.
-- 이 순서는 README에 그대로 옮긴다.
+- `psql`이 명령을 못 찾으면 PostgreSQL 설치 폴더의 `bin`을 직접 지정해 실행한다.
+- README에 옮기는 시점은 14절을 따른다 (루트 README는 M5에서 실행 방법 요약을 넣는다).
 
 ---
 
@@ -301,7 +309,7 @@ Closes #
 ## 이 프로젝트에서 쓴 곳
 - api/src/main/java/com/sellement/order/domain/Order.java (주문 ↔ 주문 항목)
 ## 헷갈렸던 것
-## 면접 질문과 내 답
+## 면접 질문
 - Q. 지연 로딩을 쓴 이유는?
 ## 강의 참고 (강의명, 섹션)
 ```

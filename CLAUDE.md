@@ -141,8 +141,8 @@ com.sellement
 | | #1 결정 기록(ADR) 0001~0007 작성 | 할 일 |
 | | #2 토스페이먼츠 테스트 키 발급 확인 (사용자가 직접 가입) | 할 일 |
 | M2 기반 구축 | #3 Spring Boot 프로젝트 생성 | 완료 (PR #12) |
-| | #5 설정값 구성 (local) | 구현 완료, PR 단계 |
-| | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 다음 |
+| | #5 설정값 구성 (local) | 완료 (PR #13) |
+| | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 진행 중 |
 | | #6 Flyway 초기 스키마 (테이블 만들기) | |
 | | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | |
 | | #8 요청 추적 ID 필터와 로깅 | |
@@ -160,6 +160,7 @@ com.sellement
 |---|---|
 | #3 | Spring Boot 4.2 프로젝트, 모듈 패키지 골격(`package-info.java`), `.env`로 DB 연결, 포트를 `SERVER_PORT`로 변경 가능, `.editorconfig`·`.gitattributes`·이슈/PR 템플릿 |
 | #5 | `application.yml`(실제 값, 기본 프로필 local), `application-local.yml`(줄인 값, SQL 로그), `OrderProperties`·`AuthProperties`·`SettlementProperties`(record + `@Validated`), `ClockConfig`(Asia/Seoul), 설정값 테스트 |
+| #4 | `deploy/local/create-db.sql`(계정·DB 생성, 비밀번호는 실행 때 입력, 다시 실행해도 안전), 08 문서 9절 실행 순서를 설치형 PostgreSQL 기준으로 |
 
 ### 계획에서 바뀐 것 (이유)
 
@@ -167,7 +168,7 @@ com.sellement
 |---|---|
 | 서버 배포용 프로필(prod)은 지금 만들지 않는다 | 개발은 local로만 한다. AWS·Docker를 구축할 때 배포용 프로필을 만든다 |
 | `fake-pg` 프로필은 결제 기능 때 만든다 | 쓰는 곳이 생길 때 만든다 |
-| Docker Compose 대신 설치된 PostgreSQL을 쓴다 (#4 임시 방안) | Docker는 나중에 별도 이슈로 바꾼다. `docs/08-dev-process.md` 9절의 Docker 순서는 #4에서 현재 방식으로 고친다 |
+| Docker Compose 대신 설치된 PostgreSQL을 쓴다 (#4 임시 방안) | Docker는 나중에 별도 이슈로 바꾼다. `docs/08-dev-process.md` 9절을 설치형 PostgreSQL 순서로 고쳤다 (#4) |
 | 배치 실행 시각 키를 모듈별로 (`order.*-cron`, `settlement.batch-cron`) | 설정값은 쓰는 모듈이 갖는다. `expire-cron`은 구현 중 빠진 것을 찾아 추가 |
 | 학습: 퀴즈 → 코드 한 줄씩 + 흐름 따라가기 | 개념을 한꺼번에 많이 다루면 따라가기 어려웠다 |
 
@@ -186,7 +187,7 @@ com.sellement
 
 - 한 번에 개념 1~2개만 다룬다. 실제로 쓰일 때 설명한다 (미리 몰아서 설명하지 않는다).
 - 순서: ① 할 일 3줄 요약 → ② 작은 단위로 구현 → ③ **코드 한 줄씩 설명** → ④ 값·요청이 어느 파일을 거쳐 어디서 쓰이는지 **흐름 따라가기** + 실행해서 눈으로 확인 → ⑤ 직접 작은 수정 해 보기 → ⑥ 학습 문서 작성
-- 퀴즈는 요청할 때만 낸다. 퀴즈 해설 표에는 "내 답" 열을 두지 않는다 (`#`, 정답, 설명만).
+- 퀴즈는 요청할 때만 낸다. 학습 문서에는 사용자가 답을 적는 칸을 두지 않는다 (퀴즈 해설 표는 `#`, 정답, 설명만. 면접 질문은 질문만).
 - **설명은 학습 문서에 남긴다.**
   - 영역 하나 = 문서 하나: `docs/study/{번호}-{영역}.md`. 이미 있는 영역이면 그 문서의 해당 절에 넣는다. 새 영역이면 새 번호 문서를 만든다.
   - 형식: 한 줄 요약 / 코드와 줄마다 주석 / 이미 본 효과와 연결한 표 / 기억할 것 2개 / 눈으로 확인 (IntelliJ, 브라우저, DB)
