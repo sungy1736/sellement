@@ -1,8 +1,10 @@
 # 05. API 명세
 
-> 상태: 초안 (2026-12-09)
-> 기준: [02-requirements.md](02-requirements.md), [03-business-rules.md](03-business-rules.md), [04-erd.md](04-erd.md)
-> 구현 후에는 springdoc-openapi(Swagger UI)가 최신 명세가 된다 (NFR-09). 이 문서는 설계 기준과 규칙을 남기는 용도다.
+| 항목 | 내용 |
+|---|---|
+| 상태 | 초안 (2026-12-09) |
+| 기준 | [02-requirements.md](02-requirements.md), [03-business-rules.md](03-business-rules.md), [04-erd.md](04-erd.md) |
+| 용도 | 설계 기준과 규칙을 남긴다. 구현 후에는 springdoc-openapi(Swagger UI)가 최신 명세가 된다 (NFR-09) |
 
 ---
 
@@ -69,7 +71,6 @@ Spring Boot(3.x부터)의 표준 에러 형식인 **ProblemDetail (RFC 9457)**�
 
 ```json
 {
-  "type": "about:blank",
   "title": "Conflict",
   "status": 409,
   "detail": "취소 가능한 수량(1개)을 넘었습니다.",
@@ -96,6 +97,7 @@ Spring Boot(3.x부터)의 표준 에러 형식인 **ProblemDetail (RFC 9457)**�
 
 - 프론트는 `code`로 분기하고, `detail`을 사용자에게 보여준다.
 - `traceId`는 로그의 요청 추적 ID와 같다 (NFR-12). 문의가 오면 이 값으로 로그를 찾는다.
+- `type`은 넣지 않는다. 값이 없는 필드는 응답에서 빠지고, RFC 9457에서 `type`이 없으면 `about:blank`로 간주한다 (#7 구현 중 확인).
 
 ---
 

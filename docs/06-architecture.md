@@ -1,8 +1,10 @@
 # 06. 상세 아키텍처
 
-> 상태: 초안 (2026-12-09)
-> 기준: [01-planning.md](01-planning.md) 4절(큰 그림), [03-business-rules.md](03-business-rules.md), [04-erd.md](04-erd.md), [05-api.md](05-api.md)
-> 이 문서는 "코드를 어디에 어떻게 둘지"를 정한다. 구현하면서 바뀌면 이 문서를 먼저 고친다.
+| 항목 | 내용 |
+|---|---|
+| 상태 | 초안 (2026-12-09) |
+| 기준 | [01-planning.md](01-planning.md) 4절(큰 그림), [03-business-rules.md](03-business-rules.md), [04-erd.md](04-erd.md), [05-api.md](05-api.md) |
+| 용도 | "코드를 어디에 어떻게 둘지"를 정한다. 구현하면서 바뀌면 이 문서를 먼저 고친다 |
 
 ---
 
