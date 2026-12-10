@@ -8,6 +8,7 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 |---|---|---|
 | [01-boot-project-setup.md](01-boot-project-setup.md) | Spring Boot 프로젝트 구조와 의존성, DB 연결, 로컬 DB 만들기 | #3 Spring Boot 프로젝트 생성, #4 로컬 DB 임시 세팅 |
 | [02-config-profiles.md](02-config-profiles.md) | 설정값과 프로필, 설정 객체, Clock | #5 설정값 구성 |
+| [03-flyway-schema.md](03-flyway-schema.md) | Flyway 마이그레이션, DB 제약(CHECK·배제·부분 유니크), local 시드 | #6 Flyway 초기 스키마 |
 
 ## 코드 한 줄씩 읽기: 순서
 
@@ -23,6 +24,10 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | 5 | 프로필: 개발용 값으로 덮어쓰기 | 02 문서 2절 |
 | 6 | 설정값을 자바 객체로 받기 + 테스트 | 02 문서 "값 흐름 따라가기", 4절 |
 | 7 | 현재 시각 `Clock` | 02 문서 8절 |
+| 8 | 테이블 만들기: Flyway 파일 규칙과 실행 기록표 | 03 문서 1~3절 |
+| 9 | DB가 지키는 규칙: CHECK, 배제 제약, 부분 인덱스 | 03 문서 4~7절 |
+| 10 | 돈을 지키는 제약: 이중 정산 방지, 배치 동시 실행 방지 | 03 문서 8절 |
+| 11 | R 파일, local 시드, 주석 빠짐 검사 테스트 | 03 문서 9절 |
 
 새 기능을 만들면 해당 영역의 학습 문서를 추가하고, 이 표에 다음 단계를 이어 적는다.
 

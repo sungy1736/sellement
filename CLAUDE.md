@@ -142,8 +142,8 @@ com.sellement
 | | #2 토스페이먼츠 테스트 키 발급 확인 (사용자가 직접 가입) | 할 일 |
 | M2 기반 구축 | #3 Spring Boot 프로젝트 생성 | 완료 (PR #12) |
 | | #5 설정값 구성 (local) | 완료 (PR #13) |
-| | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 진행 중 |
-| | #6 Flyway 초기 스키마 (테이블 만들기) | |
+| | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 완료 (PR #14) |
+| | #6 Flyway 초기 스키마 (테이블 만들기) | 구현 완료, PR 단계 |
 | | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | |
 | | #8 요청 추적 ID 필터와 로깅 | |
 | | #9 Spring Modulith 모듈 경계 검사 | |
@@ -161,6 +161,7 @@ com.sellement
 | #3 | Spring Boot 4.2 프로젝트, 모듈 패키지 골격(`package-info.java`), `.env`로 DB 연결, 포트를 `SERVER_PORT`로 변경 가능, `.editorconfig`·`.gitattributes`·이슈/PR 템플릿 |
 | #5 | `application.yml`(실제 값, 기본 프로필 local), `application-local.yml`(줄인 값, SQL 로그), `OrderProperties`·`AuthProperties`·`SettlementProperties`(record + `@Validated`), `ClockConfig`(Asia/Seoul), 설정값 테스트 |
 | #4 | `deploy/local/create-db.sql`(계정·DB 생성, 비밀번호는 실행 때 입력, 다시 실행해도 안전), 08 문서 9절 실행 순서를 설치형 PostgreSQL 기준으로 |
+| #6 | Flyway `V1__auth` ~ `V6__settlement`(테이블 15개, 제약·인덱스·한글 주석), `R__comment_flyway_schema_history`, local 시드 `db/seed-local/R__seed_local_data.sql`(계정 admin·ops·buyer, 셀러 3, 상품 6), `SchemaCommentTest`(주석 빠짐 검사) |
 
 ### 계획에서 바뀐 것 (이유)
 

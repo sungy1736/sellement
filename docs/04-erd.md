@@ -256,7 +256,7 @@ MVP 테이블 15개.
 | confirmed_date | date | | 구매확정일. 수수료율·정산 예정일의 기준 |
 | expected_settlement_date | date | | 정산 예정일 (ITEM-R4, 확정 시 고정) |
 | confirmed_type | varchar(30) | | 누가 확정했나: `BUYER`, `OPS`, `AUTO` |
-| confirmed_by | bigint | | OPS 확정이면 admin_users.id |
+| confirmed_by | bigint | FK → admin_users | OPS 확정이면 admin_users.id |
 | created_at, updated_at | timestamptz | NN | |
 
 - `ORDERED`: 주문은 만들었지만 아직 결제 전인 상태. 결제가 끝나면 `PENDING_CONFIRM`이 된다.
@@ -445,6 +445,8 @@ MVP 테이블 15개.
 | 1 | 주문 항목에 `ORDERED`(결제 전) 상태 추가 | 주문 항목은 결제 전에 이미 만들어지는데, 03에는 결제 완료 이후 상태만 있었다 |
 | 2 | 이중 정산 방지를 "주문 항목에 정산 ID 기록"에서 "`settlement_items.order_item_id` 유니크"로 변경 | 같은 정보를 두 테이블에 두지 않고, DB 제약 하나로 확실하게 막는다 |
 | 3 | 주문 항목에 금액 컬럼을 두지 않음 | 단가 × 수량으로 계산 가능. 중복 저장은 불일치를 만든다 |
+| 4 | `order_items.confirmed_by`에 FK → admin_users 추가 (#6) | 표에 FK 표시가 빠져 있었다. "외래 키는 모두 건다"(1절) 원칙에 맞췄다 |
+| 5 | 인덱스(4절)는 테이블을 만드는 모듈별 마이그레이션 파일 안에 둔다 (#6) | 테이블과 인덱스를 한 파일에서 볼 수 있다 |
 
 ## 8. 확인할 것
 
