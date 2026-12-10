@@ -9,6 +9,20 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | [01-boot-project-setup.md](01-boot-project-setup.md) | Spring Boot 프로젝트 구조와 의존성, DB 연결, 로컬 DB 만들기 | #3 Spring Boot 프로젝트 생성, #4 로컬 DB 임시 세팅 |
 | [02-config-profiles.md](02-config-profiles.md) | 설정값과 프로필, 설정 객체, Clock | #5 설정값 구성 |
 | [03-flyway-schema.md](03-flyway-schema.md) | Flyway 마이그레이션, DB 제약(CHECK·배제·부분 유니크), local 시드 | #6 Flyway 초기 스키마 |
+| [04-error-response.md](04-error-response.md) | 에러 코드, 업무 예외, ProblemDetail 처리기, 검증 실패, 목록 응답 | #7 공통 에러 응답 |
+
+### 기술 문서 (`tech/`)
+
+기능 문서에서 쓴 Java·Spring 기술을 원리까지 정리한다. 기능 문서의 "원리" 링크로 들어온다.
+
+| 문서 | 내용 | 처음 쓴 곳 |
+|---|---|---|
+| [java-enum.md](tech/java-enum.md) | enum 상수 = 객체, 생성자, `name()` | #7 `ErrorCode` |
+| [java-exception.md](tech/java-exception.md) | checked·unchecked, 예외 계층, 트랜잭션 롤백 | #7 `BusinessException` |
+| [java-generics-record.md](tech/java-generics-record.md) | 제네릭 `<T>`, `Function`과 `::`, record, `Pageable` | #7 `PageResponse` |
+| [spring-bean-di.md](tech/spring-bean-di.md) | 빈, DI, 컴포넌트 스캔, `@Profile`, 자동 설정이 물러나는 조건 | #7 |
+| [spring-mvc-flow.md](tech/spring-mvc-flow.md) | 요청 → 필터 → DispatcherServlet → 컨트롤러 → 예외 처리기 | #7 |
+| [testing.md](tech/testing.md) | 단위·슬라이스·통합 테스트와 수동 테스트 | #7 |
 
 ## 코드 한 줄씩 읽기: 순서
 
@@ -28,6 +42,9 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | 9 | DB가 지키는 규칙: CHECK, 배제 제약, 부분 인덱스 | 03 문서 4~7절 |
 | 10 | 돈을 지키는 제약: 이중 정산 방지, 배치 동시 실행 방지 | 03 문서 8절 |
 | 11 | R 파일, local 시드, 주석 빠짐 검사 테스트 | 03 문서 9절 |
+| 12 | 에러가 응답이 되기까지: 전체 그림과 응답 모양 | 04 문서 1~2절 |
+| 13 | `ErrorCode`, `BusinessException`, `GlobalExceptionHandler`, `PageResponse` | 04 문서 3절 |
+| 14 | 연습용 주소로 직접 호출, 디버거로 흐름 보기 | 04 문서 4절 |
 
 새 기능을 만들면 해당 영역의 학습 문서를 추가하고, 이 표에 다음 단계를 이어 적는다.
 

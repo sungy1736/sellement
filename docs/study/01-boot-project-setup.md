@@ -1,8 +1,10 @@
 # 01. Spring Boot 프로젝트 구조와 의존성
 
-> 이슈: #3 Spring Boot 프로젝트 생성 (api/)
-> 버전: Spring Boot 4.2.0, Java 21 (Temurin), Gradle
-> 작성: 설명 표는 Claude, "헷갈렸던 것"은 직접 작성
+| 항목 | 내용 |
+|---|---|
+| 이슈 | #3 Spring Boot 프로젝트 생성 (이후 #4, #7에서 9.6~9.8절 추가) |
+| 버전 | Spring Boot 4.2.0, Java 21 (Temurin), Gradle |
+| 작성 | 설명은 Claude, "헷갈렸던 것"은 직접 |
 
 ## 한 줄 요약
 
@@ -438,6 +440,79 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'sellement')
   ```
   postgres 비밀번호 → sellement 비밀번호 순서로 입력한다. 마지막에 `sellement | sellement | UTF8`이 나오면 정상이다.
 - 이미 계정과 DB가 있는 PC에서 실행하면 `CREATE ROLE`, `CREATE DATABASE` 메시지 없이 결과 표만 나온다 (건너뜀).
+
+### 9.7 IntelliJ에서 서버 실행: `main` ▶ 대신 Gradle `bootRun` (#7)
+
+**한 줄 요약:** IntelliJ에서 `main` 옆 ▶로 실행했더니 `.env`를 못 읽어 실패했다. 서버는 **Gradle 창의 `bootRun`**으로 실행한다.
+
+**증상 (로그에서 찾은 증거)**
+
+```
+Starting SellementApiApplication ... started by ... in D:\...\sellement      ← 작업 폴더가 api가 아니라 저장소 맨 위
+Tomcat initialized with port 8080                                            ← .env의 SERVER_PORT=8081을 못 읽음
+Error creating bean with name 'entityManagerFactory' ...                     ← 겉에 보이는 첫 줄
+  Caused by: ... 'flyway' ...
+    Caused by: ... 'dataSource' ...
+      Caused by: java.lang.IllegalArgumentException: 'url' must start with "jdbc"   ← 맨 마지막 = 진짜 원인
+```
+
+| 순서 | 일어난 일 |
+|---|---|
+| 1 | IntelliJ가 서버를 직접 실행하지 않고 Gradle에 맡긴다 (로그 첫 줄 `> Task :com.sellement.SellementApiApplication.main()`). 이때 작업 폴더는 저장소 맨 위다 |
+| 2 | `optional:file:.env`는 **작업 폴더 기준** 경로라 `sellement/.env`를 찾는다 → 없음 → `optional`이라 조용히 넘어감 |
+| 3 | `${DB_URL}`이 채워지지 않아 url이 `${DB_URL}` 글자 그대로 → "jdbc로 시작해야 한다" |
+| 4 | dataSource 실패 → DB가 필요한 flyway 실패 → flyway 다음에 시작하는 entityManagerFactory 실패 (9.1과 같은 연쇄) |
+
+- 실행 설정의 Working directory를 바꿔도 소용없었다. Gradle에 맡겨 실행할 때는 적용되지 않는다.
+- 테스트는 Gradle이 `api` 폴더에서 돌려서 문제가 없었다. "테스트는 되는데 서버만 안 뜬다"의 원인이었다.
+
+**해결: Gradle `bootRun`으로 실행**
+
+- 오른쪽 **Gradle** 창 → `sellement-api` → Tasks → application → **bootRun** 더블클릭 (디버그는 우클릭 → Debug)
+- `bootRun`은 작업 폴더가 `api`로 정해져 있어 `api/.env`를 바로 찾는다.
+- 다른 방법으로 `application.yml`에 `optional:file:api/.env[.properties]`를 한 줄 더 적어 두 위치를 모두 찾게 할 수도 있다. 설정 파일을 바꾸지 않기로 하고 bootRun을 택했다.
+
+**기억할 것**
+1. **오류는 맨 마지막 `Caused by:`부터 읽는다.** 위쪽 줄은 그 결과로 줄줄이 실패한 것이다.
+2. **`file:` 경로는 실행한 폴더 기준이다.** 같은 설정이라도 어디서 실행하느냐에 따라 읽히는 파일이 달라진다.
+
+**눈으로 확인:** bootRun 로그에서 `Tomcat started on port 8081`이 보이면 `.env`를 읽은 것이다.
+
+### 9.8 로그인 설정 전의 임시 계정
+
+보안 라이브러리만 넣고 설정을 안 하면 Boot 자동 설정이 임시 계정 하나를 메모리에 만든다. 모든 주소에 로그인을 요구한다 (그래서 다른 주소가 401이었다).
+
+| 항목 | 값 |
+|---|---|
+| 아이디 | `user` |
+| 비밀번호 | 서버를 켤 때마다 새로 만든다. 로그에서 `Using generated security password:` 검색 (맨 아래 것이 지금 값) |
+| DB 계정과 관계 | 없다. 시드의 `admin` 계정으로는 아직 로그인할 수 없다 (M3 보안 설정 후 가능) |
+
+**왜 켤 때마다 비밀번호가 바뀌나 (spring-boot-security 4.2.0 소스)**
+
+```java
+// SecurityProperties.User
+private String name = "user";
+private String password = UUID.randomUUID().toString();   // 객체를 만들 때 무작위 값. 서버를 켤 때 객체가 새로 만들어진다
+private boolean passwordGenerated = true;                 // 설정 파일에 password를 적으면 false가 된다
+
+// UserDetailsServiceAutoConfiguration
+@ConditionalOnMissingBean({ AuthenticationManager.class, AuthenticationProvider.class, UserDetailsService.class, ... })
+// ↑ 우리가 로그인 방식을 직접 만들지 않았을 때만 동작
+@Bean InMemoryUserDetailsManager inMemoryUserDetailsManager(...)   // 계정을 DB가 아니라 메모리에 등록
+// 자동 생성 비밀번호면 logger.warn("Using generated security password: ...")
+```
+
+| | 지금 (로그인 기능 없음) | M3 이후 |
+|---|---|---|
+| 로그인 처리 | Spring Security + **Boot 자동 설정의 기본값** | 우리가 만든 보안 설정 (자동 설정은 `@ConditionalOnMissingBean`으로 꺼짐) |
+| 계정 | 메모리의 임시 계정 `user` / 무작위 | DB `admin_users`, `buyers` |
+
+- 고정값(admin/admin)이 아니라 무작위인 이유: **안전한 기본값.** 보안 설정을 깜빡하고 배포해도 모두가 아는 비밀번호로 뚫리지 않는다.
+- 고정하고 싶으면 `spring.security.user.password`를 설정 파일에 적는다 (`setPassword`가 불려 `passwordGenerated = false`).
+
+- 브라우저로 로그인하면 "로그인 전에 가려던 주소"로 돌려보낸다. 그 주소를 못 찾으면 `/`로 보내는데, `/`에는 페이지가 없어서 404(Whitelabel)가 나온다. 이미 로그인됐으니 원래 주소를 다시 열면 된다.
+- curl: `curl.exe -i -u user:비밀번호 http://localhost:8081/...` (PowerShell에서는 `curl`이 다른 명령이라 `curl.exe`)
 
 ---
 

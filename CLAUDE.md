@@ -143,8 +143,8 @@ com.sellement
 | M2 기반 구축 | #3 Spring Boot 프로젝트 생성 | 완료 (PR #12) |
 | | #5 설정값 구성 (local) | 완료 (PR #13) |
 | | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 완료 (PR #14) |
-| | #6 Flyway 초기 스키마 (테이블 만들기) | 구현 완료, PR 단계 |
-| | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | |
+| | #6 Flyway 초기 스키마 (테이블 만들기) | 완료 (PR #15) |
+| | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | 구현 완료, PR 단계 |
 | | #8 요청 추적 ID 필터와 로깅 | |
 | | #9 Spring Modulith 모듈 경계 검사 | |
 | | #10 React 프로젝트 생성 (web/) | |
@@ -162,6 +162,7 @@ com.sellement
 | #5 | `application.yml`(실제 값, 기본 프로필 local), `application-local.yml`(줄인 값, SQL 로그), `OrderProperties`·`AuthProperties`·`SettlementProperties`(record + `@Validated`), `ClockConfig`(Asia/Seoul), 설정값 테스트 |
 | #4 | `deploy/local/create-db.sql`(계정·DB 생성, 비밀번호는 실행 때 입력, 다시 실행해도 안전), 08 문서 9절 실행 순서를 설치형 PostgreSQL 기준으로 |
 | #6 | Flyway `V1__auth` ~ `V6__settlement`(테이블 15개, 제약·인덱스·한글 주석), `R__comment_flyway_schema_history`, local 시드 `db/seed-local/R__seed_local_data.sql`(계정 admin·ops·buyer, 셀러 3, 상품 6), `SchemaCommentTest`(주석 빠짐 검사) |
+| #7 | `common/error`: `ErrorCode`(05 4절 29개), `BusinessException`, `GlobalExceptionHandler`(업무 예외·검증 실패·500 → ProblemDetail + `code`, `traceId`는 MDC에 있을 때만), `common/web/PageResponse`, 목록 size 기본 20·최대 100, local 전용 확인 주소 `/api/dev/**` |
 
 ### 계획에서 바뀐 것 (이유)
 
@@ -172,6 +173,8 @@ com.sellement
 | Docker Compose 대신 설치된 PostgreSQL을 쓴다 (#4 임시 방안) | Docker는 나중에 별도 이슈로 바꾼다. `docs/08-dev-process.md` 9절을 설치형 PostgreSQL 순서로 고쳤다 (#4) |
 | 배치 실행 시각 키를 모듈별로 (`order.*-cron`, `settlement.batch-cron`) | 설정값은 쓰는 모듈이 갖는다. `expire-cron`은 구현 중 빠진 것을 찾아 추가 |
 | 학습: 퀴즈 → 코드 한 줄씩 + 흐름 따라가기 | 개념을 한꺼번에 많이 다루면 따라가기 어려웠다 |
+| 학습: Java·Spring 원리는 기술 문서 `docs/study/tech/`로 따로 (#7부터) | 기능 문서에 원리까지 넣으니 너무 길어졌다 |
+| 테스트·서버 실행은 사용자가 IntelliJ에서 직접 (#6부터) | Claude의 Gradle과 IntelliJ가 build 폴더를 함께 써서 충돌했다. 서버는 Gradle 창 → bootRun |
 
 ---
 
@@ -192,9 +195,11 @@ com.sellement
 - **설명은 학습 문서에 남긴다.**
   - 영역 하나 = 문서 하나: `docs/study/{번호}-{영역}.md`. 이미 있는 영역이면 그 문서의 해당 절에 넣는다. 새 영역이면 새 번호 문서를 만든다.
   - 형식: 한 줄 요약 / 코드와 줄마다 주석 / 이미 본 효과와 연결한 표 / 기억할 것 2개 / 눈으로 확인 (IntelliJ, 브라우저, DB)
+  - 작업 순서대로 쌓지 않고 **최종 모습 기준**으로 쓴다. 같은 코드는 한 번만. 문서 맨 위 정보는 `>` 여러 줄 대신 표로.
+  - Java·Spring 원리(문법 → 스프링 내부 → Boot 자동 설정)는 `docs/study/tech/{주제}.md`에 쓰고 기능 문서에서 링크한다.
   - `docs/study/README.md`의 문서 목록과 "코드 한 줄씩 읽기" 순서 표를 함께 갱신한다.
   - 관련 기능과 같은 PR로 커밋한다.
-- 확인 방법은 IntelliJ 기준으로 알려 준다 (테스트는 `src/test` 파일의 ▶, 결과는 Run 창).
+- 확인 방법은 IntelliJ 기준으로 알려 준다 (테스트는 `src/test` 파일의 ▶, 결과는 Run 창). **Claude는 Gradle을 실행하지 않는다.** 절차만 자세히 알려 주고 사용자가 실행한다. 기능 확인은 local 전용 `/api/dev/**` 주소를 직접 호출하는 수동 테스트로 한다.
 
 ### 대화
 
