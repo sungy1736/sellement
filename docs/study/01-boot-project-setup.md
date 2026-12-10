@@ -38,84 +38,141 @@ Boot로 만든 프로젝트 안에서 쓰는 기능은 모두 Spring 기능이�
 
 ---
 
-## 3. 생성되는 파일
+## 3. 폴더 구조
+
+**한 저장소에 문서(`docs`)·서버(`api`)·화면(`web`)을 모두 넣는다 (모노레포).** 서버 코드는 `api/src/main`, 테스트는 `api/src/test`에 있다.
+
+### 저장소 맨 위 (`sellement/`)
+
+```
+sellement/
+├ docs/        설계 문서 (기획, ERD, API ...) + study/ 학습 문서
+├ api/         백엔드 = Spring Boot 서버
+├ web/         프론트 = React 화면 (#10 React 프로젝트 생성에서 만든다)
+├ .github/     이슈·PR 양식
+├ README.md    저장소 첫 화면 소개글
+└ .gitignore   git에 올리지 않을 파일 목록 (.env, build/ 등)
+```
+
+### 서버 폴더 (`api/`)
 
 ```
 api/
-├ build.gradle                 빌드 설정: 플러그인, 자바 버전, 의존성
+├ build.gradle                 빌드 설정: 플러그인, 자바 버전, 의존성 (4절)
 ├ settings.gradle              프로젝트 이름
 ├ gradlew, gradlew.bat         Gradle 래퍼: Gradle을 설치하지 않아도 정해진 버전으로 빌드
 ├ gradle/wrapper/              래퍼 설정 (Gradle 버전)
 └ src/
-   ├ main/
+   ├ main/                     ← 실제 서버 코드
    │  ├ java/com/sellement/
-   │  │  └ SellementApiApplication.java   시작점 (main 메서드)
-   │  └ resources/
-   │     └ application.yml     설정 (DB 주소, 포트 등)
-   └ test/
+   │  │  ├ SellementApiApplication.java                       서버 시작점 (6절)
+   │  │  ├ order/application/OrderProperties.java             주문 설정값 (02 문서)
+   │  │  ├ auth/application/AuthProperties.java               로그인 설정값
+   │  │  ├ settlement/application/SettlementProperties.java   정산 설정값
+   │  │  └ common/config/ClockConfig.java                     현재 시각 (02 문서)
+   │  └ resources/             ← 자바가 아닌 설정 파일
+   │     ├ application.yml        기본 설정 (DB 주소, 포트 등)
+   │     └ application-local.yml  개발용 설정 (02 문서)
+   └ test/                     ← 테스트 코드 (서버에는 안 들어감)
       └ java/com/sellement/
-         └ SellementApiApplicationTests.java   스프링이 뜨는지 확인하는 기본 테스트
+         ├ SellementApiApplicationTests.java   스프링이 뜨는지 확인하는 기본 테스트
+         └ common/config/SellementPropertiesTest.java
 ```
+
+`order`, `auth`, `settlement` 같은 폴더는 **기능별 칸막이(모듈)**다. 지금은 설정 파일 하나씩만 있고, 기능을 만들면서 채워진다 ([06-architecture.md](../06-architecture.md) 2절).
 
 | 파일 | 직접 고치나 | 언제 |
 |---|---|---|
 | `build.gradle` | 고친다 | 의존성을 추가·제거할 때 |
 | `gradlew` | 고치지 않는다 | 커밋은 한다 (누구나 같은 Gradle 버전으로 빌드하도록) |
 | `*Application.java` | 거의 안 고친다 | |
-| `application.yml` | 자주 고친다 | 설정값 (#5에서 프로필별로 나눈다) |
+| `application.yml` | 자주 고친다 | 설정값 |
+
+**기억할 것**
+1. **`main`은 서버 코드, `test`는 검사 코드.** 서버를 켤 때는 `main`만 쓰인다.
+2. **`java`는 자바 코드, `resources`는 설정 파일.**
+
+**눈으로 확인:** IntelliJ 왼쪽 파일 트리(Project 탭)에서 위 구조를 찾아본다. `test` 폴더는 초록색, `main/java`는 파란색으로 표시된다.
 
 ---
 
-## 4. build.gradle 읽는 법
+## 4. build.gradle 한 줄씩
+
+**`build.gradle`은 "이 프로젝트에 필요한 재료 목록 + 만드는 방법"이다.** 여기 적으면 Gradle이 인터넷에서 라이브러리를 받아 온다.
+
+### 맨 위: 도구 설정 (1~19줄)
 
 ```groovy
 plugins {
-    id 'java'
-    id 'org.springframework.boot' version '4.2.0'        // Boot 기능 (bootRun, bootJar)
-    id 'io.spring.dependency-management' version '1.1.7' // 의존성 버전을 Boot가 맞춰 줌
+    id 'java'                                        // 자바 프로젝트다
+    id 'org.springframework.boot' version '4.2.0'    // Spring Boot 4.2를 쓴다 (bootRun, bootJar)
+    id 'io.spring.dependency-management' version '1.1.7'  // 라이브러리 버전을 Boot가 맞춰 준다
 }
 
+group = 'com.sellement'          // 패키지 이름의 앞부분 (com.sellement...)
+version = '0.0.1-SNAPSHOT'       // 우리 앱 버전 (SNAPSHOT = 아직 개발 중)
+
 java {
-    toolchain { languageVersion = JavaLanguageVersion.of(21) }  // 자바 21로 빌드
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)   // 자바 21로 만든다
+    }
+}
+
+repositories {
+    mavenCentral()               // 라이브러리를 받아 오는 곳 (자바 라이브러리 공용 창고)
 }
 ```
 
 **dependency-management 플러그인 덕분에 의존성에 버전을 적지 않는다.** Boot 4.2와 호환되는 버전 조합을 Boot가 이미 정해 두었다. 버전을 직접 적는 건 Boot가 관리하지 않는 라이브러리(springdoc)뿐이다.
 
-**의존성 범위 (scope)**
+### 재료 목록 `dependencies` (21~43줄): 앞에 붙은 말 = 언제 필요한가
 
-| 범위 | 뜻 | 예 |
+| 앞에 붙은 말 | 뜻 | 예 (줄) |
 |---|---|---|
-| `implementation` | 컴파일·실행 모두 필요 | 스타터들 |
-| `runtimeOnly` | 실행할 때만 필요 (코드에서 직접 안 씀) | PostgreSQL 드라이버 |
-| `compileOnly` | 컴파일할 때만 필요 (실행 파일에 안 들어감) | Lombok |
-| `annotationProcessor` | 컴파일 중에 코드를 만들어 주는 도구 | Lombok, configuration-processor |
-| `testImplementation` | 테스트에서만 | 테스트 스타터 |
+| `implementation` | 항상 필요 (컴파일·실행 모두) | 스타터들 (22~29) |
+| `runtimeOnly` | 서버가 **실행될 때만** 필요 (코드에서 직접 안 부름) | PostgreSQL 드라이버 (31) |
+| `compileOnly` | **코드를 만들 때만** 필요, 실행 파일에 안 들어감 | Lombok (30) |
+| `annotationProcessor` | 컴파일 중에 코드를 만들어 주는 도우미 | Lombok (32), configuration-processor (33): yml에서 `sellement.` 치면 자동완성 목록이 뜬다 |
+| `test...` | **테스트할 때만** 필요 | 테스트 도구들 (34~42) |
+
+### 마지막 (45~47줄)
+
+```groovy
+tasks.named('test') {
+    useJUnitPlatform()     // 테스트는 JUnit으로 실행한다
+}
+```
+
+**눈으로 확인:** IntelliJ 오른쪽 **Gradle** 탭 → `api` → **Dependencies** → `runtimeClasspath`를 펼친다. 한 줄이 실제로는 라이브러리 여러 개로 펼쳐져 있다 (예: `starter-webmvc` 아래에 `tomcat`).
 
 ---
 
 ## 5. 넣는 의존성과 쓰는 곳
 
-| 스타터 | 하는 일 | 이 프로젝트에서 쓰는 곳 | 관련 |
-|---|---|---|---|
-| `spring-boot-starter-webmvc` | REST API, 내장 Tomcat, JSON 변환 | 모든 API (`/api/shop`, `/api/admin`) | 05 API 명세 |
-| `spring-boot-starter-data-jpa` | JPA(Hibernate), 리포지토리, 트랜잭션 | 엔티티, 조회·저장 | 04 ERD |
-| `postgresql` | PostgreSQL 접속 드라이버 | DB 연결 | |
-| `spring-boot-starter-flyway` + `flyway-database-postgresql` | DB 스키마를 SQL 파일 순서대로 적용 | 테이블 생성·변경 (#6) | NFR-10 |
-| `spring-boot-starter-security` | 로그인, 세션, 권한, CSRF | 구매자·백오피스 로그인 분리 | 06 6절 |
-| `spring-boot-starter-validation` | `@NotBlank`, `@Min` 같은 입력값 검증 | 요청 DTO 검증 | NFR-08 |
-| `spring-boot-starter-actuator` | 상태 확인 등 운영용 엔드포인트 | `/actuator/health` | NFR-12 |
-| `springdoc-openapi-starter-webmvc-ui` | 코드에서 API 문서(Swagger UI) 생성 | `/swagger-ui.html` | NFR-09 |
-| `lombok` | 생성자·getter 같은 반복 코드를 애너테이션으로 | `@Getter`, `@RequiredArgsConstructor` | 08 10절 |
-| `spring-boot-configuration-processor` | `@ConfigurationProperties` 설정값 자동완성 | 시간 설정값 (#5) | 03 CFG |
+| 스타터 | 하는 일 | 이미 본 효과 | 이 프로젝트에서 쓰는 곳 | 관련 |
+|---|---|---|---|---|
+| `spring-boot-starter-webmvc` | REST API, 내장 Tomcat, JSON 변환 | 서버가 8081 포트로 켜짐 | 모든 API (`/api/shop`, `/api/admin`) | 05 API 명세 |
+| `spring-boot-starter-data-jpa` | JPA(Hibernate), 리포지토리, 트랜잭션 | DB 설정이 없으면 서버가 안 켜졌다 (9.1) | 엔티티, 조회·저장 | 04 ERD |
+| `postgresql` | PostgreSQL 접속 드라이버 | | DB 연결 | |
+| `spring-boot-starter-flyway` + `flyway-database-postgresql` | DB 스키마를 SQL 파일 순서대로 적용 | `flyway_schema_history` 테이블이 생겼다 | 테이블 생성·변경 (#6 테이블 만들기) | NFR-10 |
+| `spring-boot-starter-security` | 로그인, 세션, 권한, CSRF | 없는 주소인데 404가 아니라 401이 났다 | 구매자·백오피스 로그인 분리 | 06 6절 |
+| `spring-boot-starter-validation` | `@NotBlank`, `@Min` 같은 값 검증 | 설정값이 비면 서버가 안 켜진다 (02 문서) | 요청 DTO 검증 | NFR-08 |
+| `spring-boot-starter-actuator` | 상태 확인 등 운영용 엔드포인트 | `/actuator/health` → `UP` | `/actuator/health` | NFR-12 |
+| `springdoc-openapi-starter-webmvc-ui` | 코드에서 API 문서(Swagger UI) 생성 | 아직 API가 없어서 안 씀 | `/swagger-ui.html` | NFR-09 |
+| `lombok` | 생성자·getter 같은 반복 코드를 애너테이션으로 | | `@Getter`, `@RequiredArgsConstructor` | 08 10절 |
+| `spring-boot-configuration-processor` | `@ConfigurationProperties` 설정값 자동완성 | | 설정값 (#5 설정값 구성) | 03 CFG |
 
 **넣지 않은 것과 이유**
 
 | 의존성 | 이유 |
 |---|---|
-| Spring Modulith | #9에서 테스트용으로 따로 추가한다 |
+| Spring Modulith | #9 모듈 경계 검사에서 테스트용으로 따로 추가한다 |
 | DevTools | 자동 재시작 도구. 처음에는 동작을 헷갈리게 할 수 있어 뺀다 |
-| Docker Compose support | 지금은 이 PC의 PostgreSQL을 쓴다 |
+| Docker Compose support | 지금은 설치된 PostgreSQL을 쓴다 |
+
+**기억할 것**
+1. **starter 한 줄 = 기능 한 묶음.** `starter-security` 한 줄로 모든 주소에 로그인 검사가 생겼다. Boot가 알아서 설정해 주기 때문이다 (6절 자동 설정).
+2. **앞에 붙은 말 = 언제 필요한가.** `implementation`은 항상, `runtimeOnly`는 실행할 때만, `test...`는 테스트할 때만.
 
 ---
 
@@ -145,6 +202,49 @@ java {
 | `@ComponentScan` | **이 클래스가 있는 패키지와 그 아래**에서 `@Component`, `@Service` 등을 찾아 빈으로 등록 |
 
 → 메인 클래스를 `com.sellement`에 두는 이유: 모든 모듈(`com.sellement.order` 등)이 그 아래에 있어야 스캔된다.
+
+### 서버 시작점 한 줄씩 (`SellementApiApplication.java`)
+
+**서버는 이 파일의 `main` 메서드 하나로 켜진다.** 나머지는 모두 Boot가 알아서 한다.
+
+```java
+package com.sellement;                       // 최상위 패키지. 모든 모듈이 이 아래에 있다
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication          // "여기가 Boot 앱이다" = 설정 클래스 + 자동 설정 켜기 + 부품 찾기 (위 표)
+@ConfigurationPropertiesScan    // 설정 객체(@ConfigurationProperties)도 찾아서 등록 (#5 설정값 구성에서 추가, 02 문서 7절)
+public class SellementApiApplication {
+
+    public static void main(String[] args) {                     // 자바 프로그램의 시작점 (IntelliJ ▶ 버튼)
+        SpringApplication.run(SellementApiApplication.class, args); // Spring을 켜라. 기준은 이 클래스
+    }
+
+}
+```
+
+**`run` 한 줄이 하는 일 (켜지는 순서)**
+
+| 순서 | 하는 일 | 로그에서 보이는 것 |
+|---|---|---|
+| 1 | 설정 파일 읽기 (`application.yml`, `.env`, 프로필) | `No active profile set, falling back to 1 default profile: "local"` |
+| 2 | `com.sellement` 아래에서 부품(`@Component`, `@Configuration` 등) 찾기 | (조용히 진행) |
+| 3 | 내장 Tomcat 준비 (포트만 정하고 아직 요청은 안 받음) | `Tomcat initialized with port 8081` |
+| 4 | DB 연결 만들기 (자동 설정) | `HikariPool-1 - Start completed.` |
+| 5 | Flyway 실행: SQL 파일을 순서대로 적용 | `Successfully validated 0 migrations`, `Schema "public" is up to date` |
+| 6 | JPA 준비 (자동 설정) | `Database version: 18.x` |
+| 7 | Tomcat 열기 (이제 요청을 받음) | `Tomcat started on port 8081` |
+| 8 | 준비 끝 | `Started SellementApiApplication in 3.x seconds` |
+
+중간에 하나라도 실패하면 서버가 꺼진다. 9.1의 "DB 설정 없이 실행 → 실패"는 4번에서, 9.3의 "8080 포트 사용 중"은 7번에서 멈춘 것이다.
+
+**기억할 것**
+1. **`main` → `SpringApplication.run` 한 줄로 서버 전체가 켜진다.** 설정 읽기 → 부품 찾기 → DB·Flyway·JPA 준비 → Tomcat 열기 순서다.
+2. **메인 클래스는 최상위 패키지(`com.sellement`)에 둔다.** 부품 찾기는 이 클래스의 패키지 아래만 본다.
+
+**눈으로 확인:** IntelliJ에서 `SellementApiApplication`의 ▶로 실행하고 Run 창의 로그를 위에서부터 읽는다. 위 표의 1→8 순서대로 줄이 나오는지 본다.
 
 ---
 
@@ -196,6 +296,56 @@ and no embedded datasource could be configured.
 ### 9.2 DB 설정 추가 → 성공
 
 [`application.yml`](../../api/src/main/resources/application.yml)
+
+**한 줄 요약:** 비밀번호는 `.env`에만 적고, `application.yml`은 `${이름}`으로 가져다 쓴다. 그래서 `application.yml`은 git에 올려도 안전하다.
+
+#### 값 흐름: 비밀번호가 DB 연결까지 가는 길
+
+**① `api/.env`: 실제 값 (git에 안 올림)**
+```properties
+DB_URL=jdbc:postgresql://localhost:5432/sellement   # 어느 DB에 붙을지 (내 PC, 5432 포트, sellement DB)
+DB_USERNAME=sellement                              # DB 계정
+DB_PASSWORD=(실제 비밀번호)                          # 이 파일에만 있다
+SERVER_PORT=8081                                   # 8080이 이미 쓰이고 있어서
+```
+
+**② `application.yml`: `.env`를 읽고 값을 가져다 쓴다**
+```yaml
+spring:
+  config:
+    import: optional:file:.env[.properties]   # api/.env 파일도 설정으로 읽어라
+                                              # optional: 파일이 없어도 오류 내지 말 것
+                                              # [.properties]: "이름=값" 형식으로 읽어라
+  datasource:                                 # DB 연결 설정
+    url: ${DB_URL}                            # ${이름} = 그 이름의 값을 가져와 넣어라 → .env의 DB_URL
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+server:
+  port: ${SERVER_PORT:8080}                   # 콜론(:) 뒤는 기본값. SERVER_PORT가 없으면 8080
+```
+
+**③ Boot: 자동 설정이 DB 연결(커넥션 풀)을 만든다**
+
+`spring.datasource.*` 값을 보고 Boot가 DataSource(HikariCP 커넥션 풀)를 만든다. 우리가 쓰는 코드는 없다 (6절 자동 설정). 로그: `HikariPool-1 - Start completed.`
+
+**④ `api/.env.example`: 키 이름만 (git에 올림)**
+```properties
+DB_URL=jdbc:postgresql://localhost:5432/sellement
+DB_USERNAME=sellement
+DB_PASSWORD=                 # 비워 둔다. 받은 사람이 복사해서 .env를 만들고 채운다
+# SERVER_PORT=8081           # 필요한 사람만 주석을 풀어 쓴다
+```
+
+**기억할 것**
+1. **`${이름}` = 다른 곳의 값을 가져다 쓰기.** `${이름:기본값}`처럼 콜론 뒤에 기본값을 둘 수 있다.
+2. **비밀 값은 `.env`에만 둔다.** `.env`는 `.gitignore`에 있어 올라가지 않고, `.env.example`이 "무엇을 채워야 하는지" 알려 준다.
+
+**눈으로 확인:**
+- 실행 로그에서 `HikariPool-1 - Start completed.`, `Tomcat started on port 8081`을 찾는다.
+- IntelliJ의 Commit 창(또는 `git status`)에 `.env`가 **안 보이는지** 본다. `.gitignore` 덕분이다.
+
+#### 설정 정리
 
 | 설정 | 뜻 |
 |---|---|
@@ -258,13 +408,13 @@ IntelliJ에서는 설정 화면에서 지정하므로 필요 없다.
 
 ### 10.1 퀴즈 해설 (2026-12-09)
 
-| # | 내 답 | 정답 | 핵심 |
-|---|---|---|---|
-| 1 | 자동빌드 | **빌드는 성공하고, 실행할 때 실패한다.** 오류는 `Cannot load driver class: org.postgresql.Driver`로 9.1과 다르다 | 드라이버는 `runtimeOnly`라 코드가 직접 쓰지 않는다 → 컴파일은 된다. 실행 시 URL(`jdbc:postgresql:`)을 보고 드라이버를 찾다가 없어서 실패한다. 9.1은 URL 자체가 없던 경우 |
-| 2 | 모름 | `Could not resolve placeholder 'DB_URL'` 오류로 실행 실패. `optional:`을 빼면 그보다 먼저 ".env 파일이 없다"는 오류가 난다 | `optional:`은 "파일이 없어도 넘어가라"는 뜻. 넘어가도 `${DB_URL}` 값을 채울 곳이 없어서 결국 실패한다 |
-| 3 | 없어서 | **Security가 먼저 막기 때문이다.** 요청은 Security 필터를 먼저 지나고, 그다음에 주소에 맞는 컨트롤러를 찾는다. 로그인이 안 됐으니 주소가 있는지 확인하기 전에 401로 돌려보낸다 | 요청 순서: 필터(Security) → 컨트롤러 찾기. 로그인한 상태라면 그때 404가 나온다 |
-| 4 | 기동 안 됨 | **서버는 뜬다. 대신 다른 모듈이 안 보인다.** `@ComponentScan`이 `com.sellement.common` 아래만 찾으므로 `order`, `payment` 등의 컨트롤러·서비스·엔티티가 등록되지 않는다 | 지금은 빈이 하나도 없어서 티가 안 나지만, 기능을 만들면 "API가 404" 또는 "리포지토리를 못 찾음" 오류로 드러난다. 그래서 메인 클래스는 최상위 패키지에 둔다 |
-| 5 | 모름 | 서버를 켤 때마다 Hibernate가 **기존 테이블을 지우고** 엔티티 기준으로 다시 만든다. 데이터가 모두 사라진다 | 운영에서 쓰면 데이터 유실 사고. 또 Flyway가 관리하는 테이블과 충돌한다. 그래서 `none`(또는 검증만 하는 `validate`)을 쓴다 |
+| # | 정답 | 핵심 |
+|---|---|---|
+| 1 | **빌드는 성공하고, 실행할 때 실패한다.** 오류는 `Cannot load driver class: org.postgresql.Driver`로 9.1과 다르다 | 드라이버는 `runtimeOnly`라 코드가 직접 쓰지 않는다 → 컴파일은 된다. 실행 시 URL(`jdbc:postgresql:`)을 보고 드라이버를 찾다가 없어서 실패한다. 9.1은 URL 자체가 없던 경우 |
+| 2 | `Could not resolve placeholder 'DB_URL'` 오류로 실행 실패. `optional:`을 빼면 그보다 먼저 ".env 파일이 없다"는 오류가 난다 | `optional:`은 "파일이 없어도 넘어가라"는 뜻. 넘어가도 `${DB_URL}` 값을 채울 곳이 없어서 결국 실패한다 |
+| 3 | **Security가 먼저 막기 때문이다.** 요청은 Security 필터를 먼저 지나고, 그다음에 주소에 맞는 컨트롤러를 찾는다. 로그인이 안 됐으니 주소가 있는지 확인하기 전에 401로 돌려보낸다 | 요청 순서: 필터(Security) → 컨트롤러 찾기. 로그인한 상태라면 그때 404가 나온다 |
+| 4 | **서버는 뜬다. 대신 다른 모듈이 안 보인다.** `@ComponentScan`이 `com.sellement.common` 아래만 찾으므로 `order`, `payment` 등의 컨트롤러·서비스·엔티티가 등록되지 않는다 | 지금은 빈이 하나도 없어서 티가 안 나지만, 기능을 만들면 "API가 404" 또는 "리포지토리를 못 찾음" 오류로 드러난다. 그래서 메인 클래스는 최상위 패키지에 둔다 |
+| 5 | 서버를 켤 때마다 Hibernate가 **기존 테이블을 지우고** 엔티티 기준으로 다시 만든다. 데이터가 모두 사라진다 | 운영에서 쓰면 데이터 유실 사고. 또 Flyway가 관리하는 테이블과 충돌한다. 그래서 `none`(또는 검증만 하는 `validate`)을 쓴다 |
 
 ## 11. 직접 해 보기
 

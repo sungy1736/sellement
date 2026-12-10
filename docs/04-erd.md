@@ -23,6 +23,25 @@
 | 상태 | `varchar(30)`, 영문 대문자 코드 (Java enum 이름 그대로) | `PENDING_CONFIRM` |
 | 처리자 | `_by`로 끝나고 백오피스 사용자 ID를 넣는다 | `confirmed_by` |
 | 공통 컬럼 | 모든 테이블에 `created_at`, 수정되는 테이블에 `updated_at` (JPA Auditing으로 자동 기록) | |
+| 주석 (COMMENT) | **모든 테이블과 모든 컬럼**에 한글 주석을 단다. 테이블을 만드는 마이그레이션 파일 안에서 `CREATE TABLE` 바로 뒤에 쓴다. 컬럼을 추가·변경하는 마이그레이션에도 주석을 함께 단다. 내용은 3절 테이블 정의의 설명과 맞춘다. 상태 컬럼은 가능한 값을 적는다 | 아래 예시 |
+
+```sql
+CREATE TABLE sellers (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name        varchar(100) NOT NULL,
+    status      varchar(30)  NOT NULL,
+    created_at  timestamptz  NOT NULL
+);
+COMMENT ON TABLE  sellers            IS '셀러';
+COMMENT ON COLUMN sellers.id         IS '셀러 ID';
+COMMENT ON COLUMN sellers.name       IS '상호';
+COMMENT ON COLUMN sellers.status     IS '셀러 상태 (ACTIVE: 활동, SUSPENDED: 정지)';
+COMMENT ON COLUMN sellers.created_at IS '등록 시각';
+```
+
+> 위 SQL은 주석 형식 예시다. 실제 컬럼은 3절 정의를 따른다.
+>
+> `flyway_schema_history`(Flyway가 서버 시작 때 스스로 만드는 실행 이력 테이블)도 포함한다. 우리 파일에 `CREATE TABLE`이 없으므로 `R__comment_flyway_schema_history.sql`(반복 실행 마이그레이션)에 주석만 둔다 (#6).
 
 **모듈과 테이블 관계**
 
