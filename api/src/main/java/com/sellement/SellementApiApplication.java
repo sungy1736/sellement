@@ -2,12 +2,14 @@ package com.sellement;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class SellementApiApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(SellementApiApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(SellementApiApplication.class, args);
+    }
 
 }
