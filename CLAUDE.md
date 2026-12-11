@@ -61,7 +61,7 @@ Spring Boot 3.x로 계획했다가 4.2로 바꿨다 (3.x 무료 지원 종료, I
 | `docs/06-architecture.md` | 패키지 구조, 모듈 경계 규칙, 이벤트, 트랜잭션 흐름, 보안, 설정·프로필, 프론트 구조, 테스트 | 2절, 4절, 7절 |
 | `docs/07-screens.md` | 화면 26개(MVP 19개), 메뉴, 흐름, 와이어프레임 | 3절 화면 목록 |
 | `docs/08-dev-process.md` | 저장소, 브랜치, 이슈·라벨·마일스톤, 커밋·PR, 로컬 환경, 코딩 규칙, CI/CD, 학습 기록, ADR | 3절 작업 절차 |
-| `docs/study/` | 학습 문서 (목차와 "코드 한 줄씩 읽기" 순서: `docs/study/README.md`) | |
+| `docs/study/` | 학습 문서 (목차와 "코드 한 줄씩 읽기" 순서: `docs/study/README.md`). M2 전체 흐름: `docs/study/00-m2-foundation-flow.md` | |
 
 ---
 
@@ -148,7 +148,8 @@ com.sellement
 | | #8 요청 추적 ID 필터와 로깅 | 완료 (PR #17) |
 | | #9 Spring Modulith 모듈 경계 검사 | 완료 (PR #18) |
 | | #10 React 프로젝트 생성 (web/) | 완료 (PR #19) |
-| | #11 GitHub Actions PR 빌드·테스트 | 구현 완료, CI 확인·PR 단계 |
+| | #11 GitHub Actions PR 빌드·테스트 | 완료 (PR #20, develop·main 필수 체크 연결) |
+| | #21 M2 전체 흐름 문서 (`docs/study/00-m2-foundation-flow.md`) | PR 단계 |
 | M3 개발 1차 | auth, seller, catalog·order, payment | |
 | M4 개발 2차 | settlement, 대시보드 | |
 | M5 배포 | EC2, CI/CD, README | |
