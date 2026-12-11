@@ -12,6 +12,7 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | [04-error-response.md](04-error-response.md) | 에러 코드, 업무 예외, ProblemDetail 처리기, 검증 실패, 목록 응답 | #7 공통 에러 응답 |
 | [05-trace-logging.md](05-trace-logging.md) | 요청 추적 ID 필터, MDC, 로그 형식 | #8 요청 추적 ID 필터와 로깅 |
 | [06-module-boundary.md](06-module-boundary.md) | Spring Modulith 모듈 경계 검사, 열린 모듈, 모듈 구조 문서 | #9 Spring Modulith 모듈 경계 검사 |
+| [07-web-setup.md](07-web-setup.md) | React 앱 뼈대, Vite 프록시, 라우터·레이아웃, axios 인터셉터, 서버 호출 훅 | #10 React 프로젝트 생성 |
 
 ### 기술 문서 (`tech/`)
 
@@ -54,6 +55,8 @@ Sellement를 만들면서 Spring Boot를 영역별로 익힌 기록이다. 문�
 | 16 | ID가 로그·헤더·에러 응답으로 가는 흐름, 직접 확인 | 05 문서 3~4절 |
 | 17 | 모듈 경계 검사: Modulith 설정, 열린 모듈, `ModularityTest` | 06 문서 1~2절 |
 | 18 | 검사가 잡는 것, 일부러 어겨 보기 | 06 문서 3~4절 |
+| 19 | 프론트 요청이 프록시를 거쳐 백엔드로 가는 길 | 07 문서 1절 |
+| 20 | 공급자, 라우터, axios 인터셉터, 서버 호출 훅 | 07 문서 2~3절 |
 
 새 기능을 만들면 해당 영역의 학습 문서를 추가하고, 이 표에 다음 단계를 이어 적는다.
 
