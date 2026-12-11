@@ -208,7 +208,7 @@ Closes #
 | --- | --- | --- |
 | JDK | 21 (Temurin) | 백엔드 |
 | IntelliJ IDEA | Community | 백엔드 IDE |
-| Node.js | 22 LTS | 프론트엔드 |
+| Node.js | 22 이상 (LTS) | 프론트엔드. `web/package.json`의 `engines` |
 | VS Code | 최신 | 프론트엔드·문서 |
 | PostgreSQL | 18 | DB (설치형. Docker 도입 전 임시) |
 | Git | 최신 |  |
@@ -233,6 +233,23 @@ Closes #
      → Flyway가 테이블을 만든다 (#6 이후)
 6. http://localhost:8080/actuator/health → {"status":"UP"}
 ```
+
+### 처음 실행 순서 (프론트엔드)
+
+```
+1. 백엔드를 먼저 띄운다 (위 5)
+2. cd web && npm install
+3. 백엔드가 8080이 아니면: web/.env.example을 web/.env.local로 복사하고 API_PROXY_TARGET 포트를 맞춘다
+4. npm run dev → http://localhost:5173 (구매자 /shop, 백오피스 /admin)
+     → 첫 화면에 "백엔드 연결됨 (UP)"이 보이면 프록시까지 이어진 것
+```
+
+| 명령 (`web/`에서) | 하는 일 |
+|---|---|
+| `npm run dev` | 개발 서버 (5173). `/api`, `/actuator`는 백엔드로 프록시 |
+| `npm run build` | 타입 검사 + 배포용 파일(`web/dist/`) |
+| `npm run lint` | oxlint 검사 |
+| `npm run format` / `format:check` | Prettier로 정리 / 검사만 |
 
 - `.env.example`에는 키 이름만 적고 값은 비워 커밋한다. 실제 값은 `.env`에만 둔다.
 - `psql`이 명령을 못 찾으면 PostgreSQL 설치 폴더의 `bin`을 직접 지정해 실행한다.
@@ -268,7 +285,7 @@ Closes #
 | 이름 | 컴포넌트 `PascalCase.tsx`, 훅 `useCamelCase.ts`, 그 외 `camelCase.ts` |
 | 타입 | `any` 금지. API 응답 타입을 정의해 쓴다 |
 | 서버 상태 | API 호출은 TanStack Query 훅으로만 한다. 컴포넌트에서 axios 직접 호출 금지 |
-| 포맷·린트 | Prettier + ESLint. 커밋 전에 자동 실행 |
+| 포맷·린트 | Prettier + oxlint (Vite 템플릿 기본, ESLint 규칙과 호환되고 빠르다). 커밋 전에 `npm run format`, `npm run lint`. PR에서는 CI(web-ci)가 검사한다 |
 
 ---
 
