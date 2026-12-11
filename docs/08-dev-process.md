@@ -189,7 +189,7 @@ Closes #
 | 항목 | 설정 |
 | --- | --- |
 | 공개 여부 | **공개 (public)**. 무료 플랜에서 비공개 저장소는 브랜치 보호를 쓸 수 없다. |
-| 브랜치 보호 | main, develop: PR을 통해서만 머지, CI 통과 필수, 직접 push 금지 |
+| 브랜치 보호 | main, develop: PR을 통해서만 머지, 필수 체크 `api-test`·`web-build`(GitHub Actions에서 온 것만, 최신 브랜치 필수는 끔), 관리자도 적용, 대화 해결 필수, 직접 push·force push·삭제 금지 (#11에서 필수 체크 연결) |
 | 기본 브랜치 | develop (PR의 기본 대상) |
 | 머지 옵션 | Squash Merge만 허용, 머지 후 브랜치 자동 삭제 |
 | 비밀 정보 | 토스 키, DB 비밀번호 등은 `.env`(커밋 금지)와 GitHub Secrets로만 관리. 저장소 생성 직후 `.gitignore`부터 커밋한다 |
