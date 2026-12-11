@@ -389,6 +389,10 @@ src
 | UI | 백오피스는 Ant Design, 구매자 화면도 Ant Design으로 통일 (최소 구성) |
 | 차트 | ECharts (대시보드) |
 | 타입 | API 응답 타입을 `types.ts`로 직접 정의. 나중에 OpenAPI에서 자동 생성 검토 |
+| 라우터 | React Router. `/` → `/shop`, `/shop/*` → `ShopLayout`, `/admin/*` → `AdminLayout` (`web/src/app/router.tsx`) |
+| 개발 서버 | Vite 5173. `/api`, `/actuator`를 백엔드로 프록시한다 (같은 주소라 쿠키가 오가고 CORS가 필요 없다). 대상은 `web/.env.local`의 `API_PROXY_TARGET` (기본 8080) |
+| 에러 | axios 응답 인터셉터가 ProblemDetail을 `ApiError`(status, code, traceId, fieldErrors, message=detail)로 바꾼다. 401 → 로그인 화면 이동은 M3 auth에서 |
+| 검사 | oxlint + Prettier, `tsc` 타입 검사 |
 
 ---
 

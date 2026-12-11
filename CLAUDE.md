@@ -42,7 +42,7 @@
 | 백엔드 라이브러리 | Spring Web MVC, Data JPA (Hibernate 7), Security (세션), Validation, Flyway, Actuator, springdoc(Swagger), Lombok, RestClient |
 | DB | PostgreSQL 18 |
 | 테스트 | JUnit 5, AssertJ, Spring Modulith 2.2(모듈 경계 검사. 검사는 테스트에만, 표시용 어노테이션만 컴파일에) |
-| 프론트엔드 (예정) | React + TypeScript + Vite, Ant Design, TanStack Query, axios, react-hook-form + zod, ECharts |
+| 프론트엔드 | React 19 + TypeScript + Vite 8, Ant Design 6, React Router, TanStack Query, axios, react-hook-form + zod, oxlint + Prettier (ECharts는 대시보드 때) |
 | 인프라 (예정) | Docker Compose, Nginx, AWS EC2, GHCR, GitHub Actions |
 
 Spring Boot 3.x로 계획했다가 4.2로 바꿨다 (3.x 무료 지원 종료, Initializr에서 생성 불가). 강의는 3.x 기준이라 다른 점을 학습 문서에 기록한다 (`docs/study/01-boot-project-setup.md` 7절).
@@ -146,8 +146,8 @@ com.sellement
 | | #6 Flyway 초기 스키마 (테이블 만들기) | 완료 (PR #15) |
 | | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | 완료 (PR #16) |
 | | #8 요청 추적 ID 필터와 로깅 | 완료 (PR #17) |
-| | #9 Spring Modulith 모듈 경계 검사 | 구현 완료, 확인·PR 단계 |
-| | #10 React 프로젝트 생성 (web/) | |
+| | #9 Spring Modulith 모듈 경계 검사 | 완료 (PR #18) |
+| | #10 React 프로젝트 생성 (web/) | 구현 완료, 확인·PR 단계 |
 | | #11 GitHub Actions PR 빌드·테스트 (CI에는 `.env`가 없으니 테스트용 DB 설정이 필요) | |
 | M3 개발 1차 | auth, seller, catalog·order, payment | |
 | M4 개발 2차 | settlement, 대시보드 | |
@@ -165,6 +165,7 @@ com.sellement
 | #7 | `common/error`: `ErrorCode`(05 4절 29개), `BusinessException`, `GlobalExceptionHandler`(업무 예외·검증 실패·500 → ProblemDetail + `code`, `traceId`는 MDC에 있을 때만), `common/web/PageResponse`, 목록 size 기본 20·최대 100, local 전용 확인 주소 `/api/dev/**` |
 | #8 | `common/web/TraceIdFilter`(요청마다 12자리 ID → MDC `traceId`, 응답 헤더 `X-Trace-Id`, Security보다 먼저), 로그 형식 `logging.pattern.correlation`, `TraceIdFilterTest`. 배포용 JSON 로그는 배포 프로필 때 |
 | #9 | Spring Modulith 2.2(BOM, 검사 도구는 테스트에만, 어노테이션만 `compileOnly`), `common`은 열린 모듈, `ModularityTest`(`verify()` + 모듈 구조 문서). Facade 공개용 `@NamedInterface`는 M3에서 |
+| #10 | `web/`: Vite 8 + React 19 + TypeScript, Ant Design 6, React Router, TanStack Query, axios(`ApiError`, CSRF 헤더), react-hook-form + zod. `/shop`·`/admin` 레이아웃, 백엔드 연결 확인 화면, Vite 프록시(`web/.env.local`의 `API_PROXY_TARGET`), oxlint + Prettier |
 
 ### 계획에서 바뀐 것 (이유)
 
