@@ -41,7 +41,7 @@
 | 백엔드 | **Spring Boot 4.2**, Java 21 (Temurin), Gradle (Groovy) |
 | 백엔드 라이브러리 | Spring Web MVC, Data JPA (Hibernate 7), Security (세션), Validation, Flyway, Actuator, springdoc(Swagger), Lombok, RestClient |
 | DB | PostgreSQL 18 |
-| 테스트 | JUnit 5, AssertJ, Spring Modulith(모듈 경계 검사, 테스트 전용) |
+| 테스트 | JUnit 5, AssertJ, Spring Modulith 2.2(모듈 경계 검사. 검사는 테스트에만, 표시용 어노테이션만 컴파일에) |
 | 프론트엔드 (예정) | React + TypeScript + Vite, Ant Design, TanStack Query, axios, react-hook-form + zod, ECharts |
 | 인프라 (예정) | Docker Compose, Nginx, AWS EC2, GHCR, GitHub Actions |
 
@@ -145,8 +145,8 @@ com.sellement
 | | #4 로컬 DB 임시 세팅 (DB 생성 스크립트, 다른 PC 세팅 순서) | 완료 (PR #14) |
 | | #6 Flyway 초기 스키마 (테이블 만들기) | 완료 (PR #15) |
 | | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | 완료 (PR #16) |
-| | #8 요청 추적 ID 필터와 로깅 | 구현 완료, 확인·PR 단계 |
-| | #9 Spring Modulith 모듈 경계 검사 | |
+| | #8 요청 추적 ID 필터와 로깅 | 완료 (PR #17) |
+| | #9 Spring Modulith 모듈 경계 검사 | 구현 완료, 확인·PR 단계 |
 | | #10 React 프로젝트 생성 (web/) | |
 | | #11 GitHub Actions PR 빌드·테스트 (CI에는 `.env`가 없으니 테스트용 DB 설정이 필요) | |
 | M3 개발 1차 | auth, seller, catalog·order, payment | |
@@ -164,6 +164,7 @@ com.sellement
 | #6 | Flyway `V1__auth` ~ `V6__settlement`(테이블 15개, 제약·인덱스·한글 주석), `R__comment_flyway_schema_history`, local 시드 `db/seed-local/R__seed_local_data.sql`(계정 admin·ops·buyer, 셀러 3, 상품 6), `SchemaCommentTest`(주석 빠짐 검사) |
 | #7 | `common/error`: `ErrorCode`(05 4절 29개), `BusinessException`, `GlobalExceptionHandler`(업무 예외·검증 실패·500 → ProblemDetail + `code`, `traceId`는 MDC에 있을 때만), `common/web/PageResponse`, 목록 size 기본 20·최대 100, local 전용 확인 주소 `/api/dev/**` |
 | #8 | `common/web/TraceIdFilter`(요청마다 12자리 ID → MDC `traceId`, 응답 헤더 `X-Trace-Id`, Security보다 먼저), 로그 형식 `logging.pattern.correlation`, `TraceIdFilterTest`. 배포용 JSON 로그는 배포 프로필 때 |
+| #9 | Spring Modulith 2.2(BOM, 검사 도구는 테스트에만, 어노테이션만 `compileOnly`), `common`은 열린 모듈, `ModularityTest`(`verify()` + 모듈 구조 문서). Facade 공개용 `@NamedInterface`는 M3에서 |
 
 ### 계획에서 바뀐 것 (이유)
 

@@ -119,7 +119,7 @@ flowchart TB
 
 ### 2.5 경계 자동 검사: Spring Modulith
 
-Spring 공식 프로젝트인 Spring Modulith를 테스트에만 쓴다. 테스트 한 줄로 MOD-R1, R4 위반(다른 모듈 내부 import, 순환 의존)을 잡는다.
+Spring 공식 프로젝트인 Spring Modulith(2.2, Boot 4.2와 짝)로 검사한다. 테스트 한 줄로 MOD-R1, R4 위반(다른 모듈 내부 import, 순환 의존)을 잡는다. 스프링을 띄우지 않고 클래스의 import 관계만 읽어서 DB 없이 돈다 (`api/src/test/java/com/sellement/ModularityTest.java`).
 
 ```java
 @Test
@@ -128,7 +128,15 @@ void 모듈_경계를_지킨다() {
 }
 ```
 
-모듈 구조 문서(다이어그램)도 자동으로 만들어 준다. 면접에서 "모듈형 모놀리스의 경계를 어떻게 지켰나요?"에 대한 근거가 된다.
+| 항목 | 내용 |
+|---|---|
+| 모듈 | `com.sellement` 바로 아래 패키지 하나 = 모듈 하나 |
+| 기본 공개 범위 | 모듈의 **맨 위 패키지만** 다른 모듈에 공개된다. 그 아래(`application`, `domain` 등)는 내부로 본다 |
+| common | `@ApplicationModule(type = OPEN)`: 열린 모듈. 하위 패키지까지 모든 모듈이 쓴다 (`common/package-info.java`) |
+| Facade 공개 | 각 모듈의 `application` 패키지에 `@NamedInterface("application")`를 붙여 공개 창구로 정한다. 다른 모듈이 Facade를 처음 쓸 때(M3) 붙인다. `application` 안의 Facade·DTO만 두고 내부용 서비스는 `application` 아래 다른 패키지에 둘지는 그때 정한다 |
+| 의존성 | 검사 도구(`spring-modulith-starter-test`, `-docs`)는 테스트에만. 표시용 어노테이션(`spring-modulith-api`)만 `compileOnly` (실행 때는 필요 없다) |
+
+모듈 구조 문서(다이어그램)도 자동으로 만들어 준다 (`api/build/spring-modulith-docs/`). 면접에서 "모듈형 모놀리스의 경계를 어떻게 지켰나요?"에 대한 근거가 된다.
 
 ### 2.6 common 패키지
 
@@ -418,12 +426,13 @@ src
 | 1 | 토스가 승인했는데 서버가 결과를 저장하기 전에 죽으면 결제가 `REQUESTED`로 남는다 | **확정:** 재확인 스케줄러가 오래된 `REQUESTED`도 조회해 반영 |
 | 2 | 토스 키 발급이 늦어지면 결제 개발을 시작할 수 없다 | **확정:** FakePaymentGateway로 먼저 개발 |
 | 3 | 코드에서 현재 시각을 직접 쓰면 날짜 규칙을 테스트할 수 없다 | `Clock` 주입 |
+| 4 | Spring Modulith는 모듈의 맨 위 패키지만 공개한다. Facade를 `{module}.application`에 두면 다른 모듈이 쓰는 순간 검사에 걸린다 (#9) | `application` 패키지를 `@NamedInterface`로 공개 (2.5). common은 열린 모듈 |
 
 ## 12. 확인할 것
 
 | # | 항목 | 결정 |
 |---|---|---|
-| 1 | Spring Modulith로 모듈 경계 자동 검사 | **확정:** 테스트에만 도입 |
+| 1 | Spring Modulith로 모듈 경계 자동 검사 | **확정:** 검사는 테스트에만. 표시용 어노테이션만 `compileOnly` (#9) |
 | 2 | FakePaymentGateway | **확정:** 도입 (`fake-pg` 프로필) |
 | 3 | 오래된 `REQUESTED` 결제 재확인 | **확정:** 재확인 스케줄러에 포함 (생성 후 5분 지난 것) |
 | 4 | 프론트 앱 구성 | **확정:** 앱 하나에 `/shop`, `/admin` 경로로 분리 |
