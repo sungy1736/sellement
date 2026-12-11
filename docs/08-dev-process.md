@@ -293,12 +293,14 @@ Closes #
 
 | 워크플로 | 언제 | 하는 일 |
 |---|---|---|
-| `api-ci.yml` | PR에서 `api/**` 변경 시 | 빌드, 테스트 (PostgreSQL 서비스 컨테이너) |
-| `web-ci.yml` | PR에서 `web/**` 변경 시 | 린트, 타입 검사, 빌드 |
+| `api-ci.yml` | develop·main으로 가는 PR. `api/**`가 바뀌었을 때만 job 실행 | PostgreSQL 18 서비스 컨테이너 + JDK 21 → `./gradlew test`. 실패하면 테스트 보고서를 Artifacts로 남긴다 |
+| `web-ci.yml` | develop·main으로 가는 PR. `web/**`가 바뀌었을 때만 job 실행 | Node 22 → `npm ci` → `lint` → `format:check` → `build` (타입 검사 포함) |
 | `deploy.yml` | main에 태그 `v*` push | API·Web 이미지 빌드 → GHCR push → EC2에 SSH로 `docker compose pull && up -d` |
 
-- 폴더별로 필요한 CI만 돈다 (`paths` 조건). `docs/**`만 바꾼 PR은 CI가 돌지 않는다.
-- 브랜치 보호의 "CI 통과 필수"는 경로 조건 때문에 건너뛴 워크플로가 머지를 막지 않도록 설정한다 (M2에서 확인).
+- 폴더별로 필요한 CI만 돈다. 워크플로는 **모든 PR에서 시작**하고, 첫 job(`changes`, dorny/paths-filter)이 바뀐 폴더를 보고 테스트·빌드 job을 건너뛴다. `docs/**`만 바꾼 PR은 두 job 모두 건너뛴다.
+- 워크플로 자체에 경로 조건(`on.pull_request.paths`)을 걸지 않은 이유: 워크플로가 아예 시작되지 않으면 필수 체크가 "기다림"으로 남아 merge할 수 없다. 조건(`if`)으로 건너뛴 job은 "통과"로 친다 (#11에서 확인).
+- 브랜치 보호(develop)의 필수 체크: `api-test`, `web-build` (job의 `name`).
+- CI의 DB 계정·비밀번호는 워크플로에 적은 테스트용 값이다. job이 끝나면 DB가 사라지니 Secrets에 두지 않는다. CI에는 `api/.env`가 없어서 `DB_URL` 등을 환경변수로 넘긴다.
 
 - EC2 접속 키, GHCR 토큰, 운영 DB 비밀번호는 GitHub Secrets에 둔다.
 - 배포 워크플로는 M5(배포) 마일스톤에서 만든다. M2에서는 PR 빌드·테스트만 만든다.

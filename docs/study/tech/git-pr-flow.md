@@ -29,7 +29,7 @@ feature/9   ●── 커밋1 ── 커밋2 ── 커밋3      ← 내 PC에�
 | 4. 커밋 | 내 PC | `git add 파일…` → `git commit` |
 | 5. 올리기 | 내 PC → GitHub | `git push -u origin feature/9-module-boundary` |
 | 6. PR 만들기 | GitHub | `gh pr create …` (또는 웹 화면의 "Compare & pull request") |
-| 7. 확인 후 merge | GitHub 웹 | "Squash and merge" → 브랜치 자동 삭제 |
+| 7. 확인 후 merge | GitHub 웹 | Checks(`api-test`, `web-build`)가 통과한 뒤 "Squash and merge" → 브랜치 자동 삭제 (CI: [08 문서](../08-ci.md)) |
 | 8. 정리 | 내 PC | `git switch develop` → `git pull --ff-only` → `git branch -D feature/9-module-boundary` |
 
 ---

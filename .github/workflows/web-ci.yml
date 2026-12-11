@@ -1,0 +1,54 @@
+# 프론트엔드 CI: PR마다 web/ 검사와 빌드 (docs/08-dev-process.md 11절)
+name: web-ci
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+  pull-requests: read # changes job이 PR의 바뀐 파일 목록을 읽는다
+
+concurrency:
+  group: web-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # api-ci와 같은 방식: 모든 PR에서 시작하고, web/이 바뀌었을 때만 빌드한다
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'web/**'
+              - '.github/workflows/web-ci.yml'
+
+  build:
+    name: web-build # 브랜치 보호의 필수 체크 이름
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22' # package.json engines의 최저 버전으로 검사한다
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci # package-lock.json 그대로 설치 (npm install과 달리 lock을 바꾸지 않는다)
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build # 타입 검사 + 배포용 파일

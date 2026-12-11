@@ -147,8 +147,8 @@ com.sellement
 | | #7 공통 에러 응답 (ProblemDetail, ErrorCode) | 완료 (PR #16) |
 | | #8 요청 추적 ID 필터와 로깅 | 완료 (PR #17) |
 | | #9 Spring Modulith 모듈 경계 검사 | 완료 (PR #18) |
-| | #10 React 프로젝트 생성 (web/) | 구현 완료, 확인·PR 단계 |
-| | #11 GitHub Actions PR 빌드·테스트 (CI에는 `.env`가 없으니 테스트용 DB 설정이 필요) | |
+| | #10 React 프로젝트 생성 (web/) | 완료 (PR #19) |
+| | #11 GitHub Actions PR 빌드·테스트 | 구현 완료, CI 확인·PR 단계 |
 | M3 개발 1차 | auth, seller, catalog·order, payment | |
 | M4 개발 2차 | settlement, 대시보드 | |
 | M5 배포 | EC2, CI/CD, README | |
@@ -166,6 +166,7 @@ com.sellement
 | #8 | `common/web/TraceIdFilter`(요청마다 12자리 ID → MDC `traceId`, 응답 헤더 `X-Trace-Id`, Security보다 먼저), 로그 형식 `logging.pattern.correlation`, `TraceIdFilterTest`. 배포용 JSON 로그는 배포 프로필 때 |
 | #9 | Spring Modulith 2.2(BOM, 검사 도구는 테스트에만, 어노테이션만 `compileOnly`), `common`은 열린 모듈, `ModularityTest`(`verify()` + 모듈 구조 문서). Facade 공개용 `@NamedInterface`는 M3에서 |
 | #10 | `web/`: Vite 8 + React 19 + TypeScript, Ant Design 6, React Router, TanStack Query, axios(`ApiError`, CSRF 헤더), react-hook-form + zod. `/shop`·`/admin` 레이아웃, 백엔드 연결 확인 화면, Vite 프록시(`web/.env.local`의 `API_PROXY_TARGET`), oxlint + Prettier |
+| #11 | `.github/workflows/api-ci.yml`(PostgreSQL 18 서비스 컨테이너 + `./gradlew test`, 필수 체크 `api-test`), `web-ci.yml`(lint·format·build, 필수 체크 `web-build`). 모든 PR에서 시작하고 바뀐 폴더만 job 실행(dorny/paths-filter) |
 
 ### 계획에서 바뀐 것 (이유)
 
