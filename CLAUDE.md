@@ -165,14 +165,15 @@ CFG-06~09(재확인 주기, 배치 실행 기한 등)는 아직 설정 파일에
 
 - 저장소: `sungy1736/sellement` (공개, 모노레포). 기본 브랜치 `develop`.
 - 이슈·마일스톤·Projects 보드로 관리한다. 보드: Todo → In Progress → In Review → Done.
-- 브랜치 보호 (develop, main): PR로만 merge, 필수 체크 `api-test`·`web-build`(GitHub Actions 앱에서 온 것만, 최신 브랜치 필수는 끔), 관리자도 적용, 대화 해결 필수, force push·삭제 금지, 승인 인원 0명. Squash merge만, merge 후 원격 브랜치 자동 삭제.
+- 브랜치 보호 (develop, main): PR로만 merge, 필수 체크 `api-test`·`web-build`(GitHub Actions 앱에서 온 것만, 최신 브랜치 필수는 끔), 관리자도 적용, 대화 해결 필수, force push·삭제 금지, 승인 인원 0명. merge 후 원격 브랜치 자동 삭제.
+- merge 방식: 기능·문서 브랜치 → `develop`은 **Squash and merge**, `develop` → `main`은 **Create a merge commit**. 버튼이 마지막에 쓴 방식을 기억할 수 있으니 누르기 전에 확인한다.
 
 ### 마일스톤과 이슈
 
 | 마일스톤 | 이슈 | 상태 |
 |---|---|---|
 | M1 기획·설계 | 기획·설계 문서 01~08 | 완료 |
-| | #23 설계 문서를 v1(MyBatis) 기준으로 개정 | PR 단계 |
+| | #23 설계 문서를 v1(MyBatis) 기준으로 개정 | 완료 (PR #24) |
 | | #1 결정 기록(ADR) 0001~0007 작성 | 할 일 (0008은 작성함) |
 | | #2 토스페이먼츠 테스트 키 발급 확인 (사용자가 직접 가입) | 할 일. **2027-02-01 전까지** |
 | M2 기반 구축 | #3 Spring Boot 프로젝트 생성 | 완료 (PR #12) |
@@ -185,13 +186,14 @@ CFG-06~09(재확인 주기, 배치 실행 기한 등)는 아직 설정 파일에
 | | #10 React 프로젝트 생성 (web/) | 완료 (PR #19) |
 | | #11 GitHub Actions PR 빌드·테스트 | 완료 (PR #20, develop·main 필수 체크 연결) |
 | | #21 M2 전체 흐름 문서 (`docs/study/00-m2-foundation-flow.md`) | 완료 (PR #22) |
-| | M2 마감: develop → main, 태그 `v0.1.0` | 할 일. MyBatis 전환 **전에** 한다 |
-| M3 개발 1차 (1/1~2/21) | MyBatis 전환, auth, seller, catalog·order, payment, 장애 복구·구매확정 | 다음: MyBatis 전환 (이슈는 시작할 때 만든다) |
+| | M2 마감: develop → main, 태그 `v0.1.0` | 완료 (PR #25, Release `v0.1.0`) |
+| M3 개발 1차 (1/1~2/21) | #26 JPA를 MyBatis로 전환 | **다음 할 일** |
+| | auth, seller, catalog·order, payment, 장애 복구·구매확정 | 이슈는 시작할 때 만든다 |
 | M4 개발 2차 (2/22~3/7) | settlement, 대시보드 | |
 | M5 v1 릴리스 (3/8~3/15) | 통합 검증, README, `v1.0.0`. 배포는 보류 | |
 | M6~ v2·확장 | 01 6.2, 6.3 | |
 
-**다음 할 일 (순서대로):** ① 설계 문서 개정 확인과 PR → ② M2 마감 (`v0.1.0`) → ③ MyBatis 전환: 가장 작은 조회 하나로 Boot 4.2 호환과 `Pageable` 동작부터 확인, 바꿀 파일은 `docs/06-architecture.md` 7절 → ④ auth. 보안 설정(`SecurityFilterChain` 2개, JSON 로그인)은 `docs/06-architecture.md` 6절, 잠금 규칙은 `docs/03-business-rules.md` ACC-R, API는 `docs/05-api.md` S-01~05(구매자 가입·로그인), A-01~03(백오피스 로그인), A-08(잠금 해제). 단계별 날짜와 완료 기준은 `docs/01-planning.md` 7절.
+**다음 할 일 (순서대로):** ① #26 JPA를 MyBatis로 전환. 조사한 내용, 바꿀 파일, 순서는 이슈 본문에 있다 (`gh issue view 26`). 1~3단계(호환 확인)까지 하고 멈춰 결과를 보여 준다. → ② auth. 보안 설정(`SecurityFilterChain` 2개, JSON 로그인)은 `docs/06-architecture.md` 6절, 잠금 규칙은 `docs/03-business-rules.md` ACC-R, API는 `docs/05-api.md` S-01~05(구매자 가입·로그인), A-01~03(백오피스 로그인), A-08(잠금 해제). 단계별 날짜와 완료 기준은 `docs/01-planning.md` 7절.
 
 ### 지금까지 만든 것 (M2)
 

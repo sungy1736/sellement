@@ -81,7 +81,7 @@ v1의 버그는 `main`과 `develop`에서만 고친다. 같은 버그를 여러 
 ```
 ① 마일스톤의 이슈가 모두 끝남
 ② develop → main PR 생성, 변경 내역 정리
-③ CI 통과 확인 → main에 머지 → 태그 생성 (예: v0.1.0)
+③ CI 통과 확인 → main에 일반 머지(Create a merge commit) → 태그 생성 (예: v0.1.0)
 ④ GitHub Release에 변경 내역 기록
 ```
 
@@ -93,7 +93,7 @@ v1의 버그는 `main`과 `develop`에서만 고친다. 같은 버그를 여러 
 ① 로컬에서 처음부터 끝까지 확인: 주문 → 결제 → 부분취소 → 구매확정 → 정산 배치 → 확정 → 지급
    대시보드 숫자가 업무 규칙(03) 2.4절의 검산 예시와 같은지도 본다
 ② README에 실행 방법, 아직 없는 기능, 기술 선택 이유를 적음
-③ develop → main 머지, 그 커밋의 CI 통과 확인
+③ develop → main PR의 CI 통과 확인 → 일반 머지(Create a merge commit)
 ④ main의 그 커밋에 v1.0.0 태그 + v1-mybatis, v2-jpa 브랜치 생성 (셋이 같은 커밋인지 확인)
 ```
 
@@ -180,7 +180,8 @@ Closes #
 ```
 
 - PR 제목은 커밋 규칙과 같은 형식으로 쓴다.
-- 머지 방식은 **Squash Merge**(PR 하나 = develop의 커밋 하나)로 한다.
+- 기능·문서 브랜치 → develop은 **Squash Merge**(PR 하나 = develop의 커밋 하나)로 한다.
+- develop → main은 **일반 머지**(Create a merge commit)로 한다. develop은 지우지 않고 계속 쓰므로, Squash로 합치면 main과 이력이 갈라져 다음 마감 때 이미 반영한 변경이 충돌로 나올 수 있다.
 - 셀프 리뷰 때 고민한 점은 PR 코멘트로 남긴다. 면접에서 설명할 근거가 된다.
 
 ---
@@ -215,7 +216,7 @@ Closes #
 | 공개 여부 | **공개 (public)**. 무료 플랜에서 비공개 저장소는 브랜치 보호를 쓸 수 없다. |
 | 브랜치 보호 | main, develop: PR을 통해서만 머지, 필수 체크 `api-test`·`web-build`(GitHub Actions에서 온 것만, 최신 브랜치 필수는 끔), 관리자도 적용, 대화 해결 필수, 직접 push·force push·삭제 금지 (#11에서 필수 체크 연결) |
 | 기본 브랜치 | develop (PR의 기본 대상) |
-| 머지 옵션 | Squash Merge만 허용, 머지 후 브랜치 자동 삭제 |
+| 머지 옵션 | Squash Merge와 일반 머지(Merge commit) 허용. 쓰는 곳은 6절. 머지 후 브랜치 자동 삭제 |
 | 비밀 정보 | 토스 키, DB 비밀번호 등은 `.env`(커밋 금지)와 GitHub Secrets로만 관리. 저장소 생성 직후 `.gitignore`부터 커밋한다 |
 | 승인 인원 | 1인 개발이라 PR 승인(Approve) 필수는 0명으로 둔다. 대신 CI 통과는 필수 |
 | 계정 보안 | GitHub 계정 2단계 인증(2FA) 사용 |
@@ -499,4 +500,4 @@ UPDATE admin_users
 | 7 | 역할 분담 | **확정 (변경, 2026-12-29):** 핵심 5가지는 직접, 나머지와 테스트는 Claude (12절). 모두 직접 쓰면 2027-03-15까지 끝내기 어렵다 |
 | 8 | 테스트 실행 | **확정 (변경, 2026-12-29):** Claude도 Gradle을 실행한다. 단, IntelliJ와 동시에 돌리지 않는다. `build` 폴더를 함께 써서 테스트가 깨진 적이 있다 |
 | 9 | 배포 | **보류 (2026-12-29):** 2027년 2월 말까지 다시 정한다 (11절) |
-| 10 | develop → main 머지 방식 | **확인 필요 (2026-12-31):** 지금은 Squash Merge만 허용한다. main에 매번 새 커밋이 생겨 develop과 이력이 갈라지므로, 두 번째 마감부터 이미 반영한 변경이 충돌로 나올 수 있다. **제안:** develop → main만 일반 머지(Merge commit)로 한다. 저장소 설정을 바꿔야 한다 |
+| 10 | develop → main 머지 방식 | **확정 (변경, 2026-12-31):** Squash Merge만 허용하던 것을 바꿔, develop → main은 일반 머지로 한다 (6절). 저장소 설정에도 반영했다 |
